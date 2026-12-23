@@ -8,6 +8,7 @@ const DOMAIN = 'world-shading-custom';
 require_once __DIR__ . '/storage.php';
 require_once __DIR__ . '/submission.php';
 require_once __DIR__ . '/admin.php';
+require_once __DIR__ . '/account.php';
 
 function enabled( $product ) {
 	if ( ! $product instanceof \WC_Product ) {

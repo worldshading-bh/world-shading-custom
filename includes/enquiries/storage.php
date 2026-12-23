@@ -23,7 +23,7 @@ function limits_table() {
 
 function install() {
 	global $wpdb;
-	if ( '2' !== get_option( 'wsc_enquiry_schema' ) ) {
+	if ( '3' !== get_option( 'wsc_enquiry_schema' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		$charset = $wpdb->get_charset_collate();
 		$table = enquiries_table();
@@ -38,6 +38,9 @@ function install() {
 			specs longtext NOT NULL,
 			quantity bigint unsigned NOT NULL,
 			email varchar(254) NOT NULL,
+			customer_id bigint unsigned NOT NULL DEFAULT 0,
+			KEY customer_history (customer_id,id),
+			KEY email_history (email(100),customer_id,id),
 			mail_state varchar(12) NOT NULL DEFAULT 'pending',
 			attempts int unsigned NOT NULL DEFAULT 0,
 			next_attempt bigint unsigned NOT NULL DEFAULT 0,
@@ -62,10 +65,11 @@ function install() {
 				return;
 			}
 		}
-		if ( ! $wpdb->get_var( "SHOW COLUMNS FROM $table LIKE 'receipt_next'" ) ) {
+		if ( ! $wpdb->get_var( "SHOW COLUMNS FROM $table LIKE 'receipt_next'" ) || ! $wpdb->get_var( "SHOW COLUMNS FROM $table LIKE 'customer_id'" ) ) {
 			return;
 		}
-		update_option( 'wsc_enquiry_schema', '2' );
+		flush_rewrite_rules( false );
+		update_option( 'wsc_enquiry_schema', '3' );
 	}
 	if ( false === get_option( 'wsc_enquiry_series_first_id', false ) ) {
 		$table = enquiries_table();

@@ -115,10 +115,10 @@ function submit() {
 	}
 	// The unique key also handles simultaneous submissions of the same verified request.
 	$result = $wpdb->query( $wpdb->prepare( "INSERT INTO $table
-		(request_key,created,product_id,variation_id,product_name,sku,specs,quantity,email,mail_state,receipt_state)
-		VALUES (%s,%s,%d,%d,%s,%s,%s,%d,%s,%s,'pending') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)",
+		(request_key,created,product_id,variation_id,product_name,sku,specs,quantity,email,customer_id,mail_state,receipt_state)
+		VALUES (%s,%s,%d,%d,%s,%s,%s,%d,%s,%d,%s,'pending') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)",
 		$key, current_time( 'mysql', true ), $product->get_id(), $item->is_type( 'variation' ) ? $item->get_id() : 0,
-		$product->get_name(), $item->get_sku(), wp_json_encode( $specs ), $quantity, $email, recipients() ? 'pending' : 'skipped' ) );
+		$product->get_name(), $item->get_sku(), wp_json_encode( $specs ), $quantity, $email, $user, recipients() ? 'pending' : 'skipped' ) );
 	if ( false === $result || ! $wpdb->insert_id ) {
 		fail( __( 'Your enquiry could not be saved. Please try again.', DOMAIN ), 503 );
 	}
