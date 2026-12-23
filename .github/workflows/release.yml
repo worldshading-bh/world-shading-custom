@@ -21,4 +21,4 @@ jobs:
       - name: Publish stable release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/world-shading-custom.zip" --verify-tag --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/world-shading-custom.zip" --verify-tag --notes "$(git log -1 --format=%s)" --generate-notes

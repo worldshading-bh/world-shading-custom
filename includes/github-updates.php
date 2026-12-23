@@ -21,10 +21,7 @@ function headers( $accept ) {
 	return $headers;
 }
 
-add_filter( 'update_plugins_github.com', function ( $previous, $data, $file ) {
-	if ( PLUGIN !== $file || REPOSITORY !== $data['UpdateURI'] ) {
-		return $previous;
-	}
+function latest_release() {
 	$response = wp_safe_remote_get( API . '/releases/latest', array(
 		'headers' => headers( 'application/vnd.github+json' ), 'redirection' => 0, 'timeout' => 10,
 	) );
@@ -38,12 +35,47 @@ add_filter( 'update_plugins_github.com', function ( $previous, $data, $file ) {
 	}
 	foreach ( $release['assets'] ?? array() as $asset ) {
 		if ( 'world-shading-custom.zip' === $asset['name'] && 'uploaded' === $asset['state'] && ! empty( $asset['id'] ) ) {
-			return array( 'id' => REPOSITORY, 'slug' => 'world-shading-custom', 'version' => $version[1],
+			return array( 'notes' => (string) ( $release['body'] ?? '' ), 'id' => REPOSITORY, 'slug' => 'world-shading-custom', 'version' => $version[1],
 				'url' => REPOSITORY . '/releases/tag/' . $release['tag_name'],
 				'package' => API . '/releases/assets/' . absint( $asset['id'] ), 'autoupdate' => false );
 		}
 	}
 	return false;
+}
+
+add_filter( 'update_plugins_github.com', function ( $previous, $data, $file ) {
+	if ( PLUGIN !== $file || REPOSITORY !== $data['UpdateURI'] ) {
+		return $previous;
+	}
+	$release = latest_release();
+	if ( $release ) {
+		unset( $release['notes'] );
+	}
+	return $release;
+}, 10, 3 );
+
+add_filter( 'plugins_api', function ( $previous, $action, $args ) {
+	if ( 'plugin_information' !== $action || 'world-shading-custom' !== ( $args->slug ?? '' ) ) {
+		return $previous;
+	}
+	$release = latest_release();
+	if ( ! $release ) {
+		return new \WP_Error( 'wsc_release_info', 'GitHub release details are temporarily unavailable. Please try again.' );
+	}
+	$link = '<p><a href="' . esc_url( $release['url'] ) . '">View release on GitHub</a></p>';
+	$notes = wpautop( esc_html( trim( $release['notes'] ) ) ) . $link;
+	return (object) array(
+		'name' => 'World Shading Custom',
+		'slug' => $release['slug'],
+		'version' => $release['version'],
+		'author' => 'World Shading',
+		'homepage' => REPOSITORY,
+		'download_link' => $release['package'],
+		'sections' => array(
+			'description' => '<p>WooCommerce store features for World Shading.</p>' . $notes,
+			'changelog' => $notes,
+		),
+	);
 }, 10, 3 );
 
 // Never authenticate other plugin downloads or forward credentials to a storage host.
