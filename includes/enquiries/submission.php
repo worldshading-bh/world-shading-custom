@@ -108,7 +108,7 @@ function submit() {
 	$table = enquiries_table();
 	$existing = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $table WHERE request_key=%s", $key ) );
 	if ( $existing ) {
-		wp_send_json_success( array( 'reference' => (int) $existing ) );
+		wp_send_json_success( array( 'reference' => enquiry_reference( $existing ) ) );
 	}
 	if ( $user && ! allow_attempt( 'account:' . $user, 900, 30 ) ) {
 		fail( __( 'Too many enquiries. Please try again later.', DOMAIN ), 429 );
@@ -125,7 +125,7 @@ function submit() {
 	$id = (int) $wpdb->insert_id;
 	// Rows are durable before sending. The recurring worker recovers interrupted attempts.
 	queue_email( $id );
-	wp_send_json_success( array( 'reference' => $id ) );
+	wp_send_json_success( array( 'reference' => enquiry_reference( $id ) ) );
 }
 add_action( 'wc_ajax_wsc_enquiry', __NAMESPACE__ . '\submit' );
 add_action( 'wp_ajax_wsc_enquiry', __NAMESPACE__ . '\submit' );

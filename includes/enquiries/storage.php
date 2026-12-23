@@ -7,6 +7,15 @@ function enquiries_table() {
 	return $wpdb->prefix . 'wsc_enquiries';
 }
 
+// Freeze the start of the new series once so previously issued references stay valid.
+function enquiry_reference( $id ) {
+	$first = get_option( 'wsc_enquiry_series_first_id', false );
+	if ( false === $first || (int) $id < (int) $first ) {
+		return '#' . (int) $id;
+	}
+	return sprintf( 'EN%04d', 100 + ( (int) $id - (int) $first ) );
+}
+
 function limits_table() {
 	global $wpdb;
 	return $wpdb->prefix . 'wsc_enquiry_limits';
@@ -58,6 +67,13 @@ function install() {
 		}
 		update_option( 'wsc_enquiry_schema', '2' );
 	}
+	if ( false === get_option( 'wsc_enquiry_series_first_id', false ) ) {
+		$table = enquiries_table();
+		$next_id = $wpdb->get_var( "SELECT COALESCE(MAX(id),0)+1 FROM $table" );
+		if ( null !== $next_id ) {
+			add_option( 'wsc_enquiry_series_first_id', (int) $next_id, '', true );
+		}
+	}
 	if ( function_exists( 'as_has_scheduled_action' ) && ! as_has_scheduled_action( 'wsc_enquiry_worker', array(), 'wsc-enquiries' ) ) {
 		as_schedule_recurring_action( time() + 60, 60, 'wsc_enquiry_worker', array(), 'wsc-enquiries', true );
 	}
@@ -108,8 +124,9 @@ function send_notification( $row, $customer, $addresses ) {
 	if ( $row->sku ) {
 		$fields[] = array( 'name' => 'SKU', 'value' => $row->sku );
 	}
-	$heading = $customer ? sprintf( __( "Weâ€™ve received your enquiry #%d", DOMAIN ), $row->id )
-		: sprintf( __( 'New product enquiry #%d', DOMAIN ), $row->id );
+	$reference = enquiry_reference( $row->id );
+	$heading = $customer ? sprintf( __( "Weâ€™ve received your enquiry %s", DOMAIN ), $reference )
+		: sprintf( __( 'New product enquiry %s', DOMAIN ), $reference );
 	$body = $customer
 		? '<p>' . esc_html__( 'Thank you for contacting World Shading. Our sales team will check availability and pricing for your selection and reply by email.', DOMAIN ) . '</p>'
 		: '<p>' . esc_html__( 'Reply to the customer with pricing and availability for the selection below.', DOMAIN ) . '</p>'
@@ -135,7 +152,7 @@ function send_notification( $row, $customer, $addresses ) {
 		$body .= '<p style="margin-top:24px"><a style="display:inline-block;background-color:#16334f;color:#fff;padding:10px 16px;text-decoration:none" href="' . esc_url( admin_url( 'admin.php?page=wsc-enquiries' ) ) . '">' . esc_html__( 'View enquiries in WooCommerce', DOMAIN ) . '</a></p>';
 	}
 	$mailer = WC()->mailer();
-	return $mailer->send( $customer ? $row->email : $addresses, ( $customer ? $heading . ' | World Shading' : sprintf( __( 'Enquiry #%1$d — %2$s (Qty %3$d)', DOMAIN ), $row->id, $row->product_name, $row->quantity ) ), $mailer->wrap_message( $heading, $body ), $headers );
+	return $mailer->send( $customer ? $row->email : $addresses, ( $customer ? $heading . ' | World Shading' : sprintf( __( 'Enquiry %1$s — %2$s (Qty %3$d)', DOMAIN ), $reference, $row->product_name, $row->quantity ) ), $mailer->wrap_message( $heading, $body ), $headers );
 }
 
 function deliver_both( $id ) {

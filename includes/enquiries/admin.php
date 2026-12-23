@@ -66,7 +66,7 @@ function admin_page() {
 	<table class="widefat striped"><thead><tr><th>Reference</th><th>Received</th><th>Product and specs</th><th>Quantity</th><th>Customer email</th><th>Sales notification</th><th>Customer confirmation</th></tr></thead><tbody>
 	<?php if ( ! $rows ) : ?><tr><td colspan="7">No enquiries.</td></tr><?php endif; ?>
 	<?php foreach ( array_slice( $rows ?: array(), 0, 50 ) as $row ) : ?>
-	<tr><td>#<?php echo (int) $row->id; ?></td><td><?php echo esc_html( get_date_from_gmt( $row->created ) ); ?></td>
+	<tr><td><?php echo esc_html( enquiry_reference( $row->id ) ); ?></td><td><?php echo esc_html( get_date_from_gmt( $row->created ) ); ?></td>
 	<td><strong><?php echo esc_html( $row->product_name ); ?></strong> (#<?php echo (int) $row->product_id; ?>)
 	<?php if ( $row->sku ) : ?><br>SKU <?php echo esc_html( $row->sku ); ?><?php endif; ?>
 	<?php foreach ( json_decode( $row->specs, true ) ?: array() as $spec ) : ?><br><?php echo esc_html( $spec['name'] . ': ' . $spec['value'] ); ?><?php endforeach; ?></td>

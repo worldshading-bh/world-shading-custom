@@ -26,7 +26,7 @@ wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 
 	'verify' => __( 'Verify & send enquiry', DOMAIN ), 'sent' => __( 'Check your email for the verification code.', DOMAIN ),
 
-	'saved' => __( 'Enquiry received. Your reference is #%s.', DOMAIN ),
+	'saved' => __( 'Enquiry received. Your reference is %s.', DOMAIN ),
 
 	'sending' => __( 'Sending enquiry…', DOMAIN ), 'sendingCode' => __( 'Sending code…', DOMAIN ),
 	'error' => __( 'Unable to complete the request. Please try again.', DOMAIN ),
