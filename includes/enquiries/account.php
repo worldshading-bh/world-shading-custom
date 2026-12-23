@@ -10,6 +10,11 @@ add_filter( 'woocommerce_get_query_vars', function ( $vars ) {
 	return $vars;
 } );
 
+// The account query works immediately, even if pretty permalink rules are stale.
+add_filter( 'woocommerce_get_endpoint_url', function ( $url, $endpoint, $value, $permalink ) {
+	return 'enquiries' === $endpoint ? add_query_arg( 'enquiries', '1', $permalink ) : $url;
+}, 10, 4 );
+
 add_filter( 'woocommerce_endpoint_enquiries_title', function () {
 	return __( 'Enquiries', DOMAIN );
 } );
@@ -30,7 +35,7 @@ add_filter( 'woocommerce_account_menu_items', function ( $items ) {
 
 add_action( 'wp_enqueue_scripts', function () {
 	if ( is_account_page() ) {
-		wp_enqueue_style( 'wsc-account-enquiries', plugins_url( 'account.css', __FILE__ ), array(), '1.18.8' );
+		wp_enqueue_style( 'wsc-account-enquiries', plugins_url( 'account.css', __FILE__ ), array(), '1.18.9' );
 	}
 } );
 

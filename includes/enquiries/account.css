@@ -1,5 +1,5 @@
-.wd-my-account-links .enquiries-link > a::before {
-	content: "";
+.wd-my-account-links .wd-my-acc-enquiries > a > .wd-nav-icon::before {
+	content: "" !important;
 	display: block;
 	width: 1em;
 	height: 1em;
