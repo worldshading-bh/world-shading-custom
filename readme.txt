@@ -2,7 +2,7 @@
 Contributors: World Shading
 Requires at least: 6.2
 Requires PHP: 7.4
-Stable tag: 1.18.3
+Stable tag: 1.18.4
 License: GPL-3.0-or-later
 
 Small, modular store customizations for World Shading.

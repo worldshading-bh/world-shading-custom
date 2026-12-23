@@ -127,6 +127,7 @@ function submit() {
 	queue_email( $id );
 	wp_send_json_success( array( 'reference' => $id ) );
 }
+add_action( 'wc_ajax_wsc_enquiry', __NAMESPACE__ . '\submit' );
 add_action( 'wp_ajax_wsc_enquiry', __NAMESPACE__ . '\submit' );
 add_action( 'wp_ajax_nopriv_wsc_enquiry', __NAMESPACE__ . '\submit' );
 

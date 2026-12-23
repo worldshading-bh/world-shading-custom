@@ -1,10 +1,12 @@
 (() => {
 	'use strict';
 	const text = window.wscEnquiryText;
+	const sessions = new Map();
 	async function prepare(form) {
 		if (form.dataset.ready) return;
 		form.dataset.ready = '1';
 		const button = form.querySelector('[type=submit]');
+		const label = button.querySelector('[data-label]');
 		const resend = form.querySelector('[data-resend]');
 		const status = form.querySelector('[role=status]');
 		const email = form.elements.email;
@@ -25,10 +27,16 @@
 			code.disabled = true;
 			form.querySelector('[data-code]').hidden = true;
 			resend.hidden = true;
-			button.textContent = account ? text.send : text.code;
+			label.textContent = account ? text.send : text.code;
 		}
 		async function initialize() {
-			const data = await post('init');
+			if (!sessions.has(form.action)) {
+				sessions.set(form.action, post('init').catch(error => {
+					sessions.delete(form.action);
+					throw error;
+				}));
+			}
+			const data = await sessions.get(form.action);
 			nonce = data.nonce;
 			account = data.account;
 			request = crypto.randomUUID();
@@ -44,19 +52,21 @@
 			status.textContent = '';
 			let done = false;
 			try {
-				if (!request) {
+				if (!nonce) {
 					await initialize();
-					return;
+					if (!form.reportValidity()) return;
 				}
 				if (!account && !ticket) {
+					status.textContent = text.sendingCode;
 					const data = await post('code');
 					ticket = data.ticket;
 					form.querySelector('[data-code]').hidden = false;
 					code.disabled = resend.hidden = false;
-					button.textContent = text.verify;
+					label.textContent = text.verify;
 					status.textContent = text.sent;
 					code.focus();
 				} else {
+					status.textContent = text.sending;
 					const data = await post('submit');
 					done = true;
 					for (const input of form.elements) input.disabled = true;

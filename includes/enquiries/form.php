@@ -16,9 +16,9 @@ if ( wp_doing_ajax() && ! wp_script_is( 'wsc-enquiry', 'done' ) ) {
 
 }
 
-wp_enqueue_style( 'wsc-enquiry', plugins_url( 'enquiry.css', __FILE__ ), array(), '1.17.0' );
+wp_enqueue_style( 'wsc-enquiry', plugins_url( 'enquiry.css', __FILE__ ), array(), '1.18.4' );
 
-wp_enqueue_script( 'wsc-enquiry', plugins_url( 'enquiry.js', __FILE__ ), array( 'jquery' ), '1.17.0', true );
+wp_enqueue_script( 'wsc-enquiry', plugins_url( 'enquiry.js', __FILE__ ), array( 'jquery' ), '1.18.4', true );
 
 wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 
@@ -28,13 +28,14 @@ wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 
 	'saved' => __( 'Enquiry received. Your reference is #%s.', DOMAIN ),
 
+	'sending' => __( 'Sending enquiry…', DOMAIN ), 'sendingCode' => __( 'Sending code…', DOMAIN ),
 	'error' => __( 'Unable to complete the request. Please try again.', DOMAIN ),
 
 ) );
 
 ?>
 
-<form class="wsc-enquiry" <?php if ( ! empty( $mixed ) ) { echo 'data-mixed hidden'; } ?> data-product="<?php echo esc_attr( $product->get_id() ); ?>" action="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" method="post">
+<form class="wsc-enquiry" <?php if ( ! empty( $mixed ) ) { echo 'data-mixed hidden'; } ?> data-product="<?php echo esc_attr( $product->get_id() ); ?>" action="<?php echo esc_url( \WC_AJAX::get_endpoint( 'wsc_enquiry' ) ); ?>" method="post">
 
 	<?php foreach ( $product->is_type( 'variable' ) ? $product->get_variation_attributes() : array() as $name => $choices ) : ?>
 
@@ -71,7 +72,7 @@ wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 			'input_name' => 'quantity', 'input_value' => 1, 'min_value' => 1,
 			'max_value' => 2147483647, 'step' => 1, 'readonly' => false,
 		), $product ); ?>
-	<button type="submit" class="single_add_to_cart_button button alt" disabled><?php esc_html_e( 'Send enquiry', DOMAIN ); ?></button>
+	<button type="submit" class="single_add_to_cart_button button alt" disabled><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H9l-5.5 2 1.3-5A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 10h8M8 14h5"/></svg> <span data-label><?php esc_html_e( 'Send enquiry', DOMAIN ); ?></span></button>
 
 	</div>
 	<button type="button" data-resend hidden><?php esc_html_e( 'Request another code', DOMAIN ); ?></button>

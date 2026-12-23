@@ -6,12 +6,8 @@
 @media (max-width: 767px) { .wsc-enquiry-actions .single_add_to_cart_button { flex: 1; } }
 .wsc-enquiry [role=status] { display: block; margin-top: .5em; }
 
-/* Keep the theme button styling while identifying enquiries with an envelope. */
 form.wsc-enquiry .wsc-enquiry-actions button.single_add_to_cart_button::before {
-	content: '' !important;
-	display: inline-block;
-	width: 1.15em;
-	height: 1.15em;
-	background: currentColor !important;
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Crect x='2.5' y='4.5' width='19' height='15' rx='2'/%3E%3Cpath d='m3 6 9 7 9-7'/%3E%3C/svg%3E") center/contain no-repeat !important;
+ content: none !important;
+ display: none !important;
 }
+.wsc-enquiry-actions button svg { flex: none; vertical-align: middle; margin-inline-end: .35em; }

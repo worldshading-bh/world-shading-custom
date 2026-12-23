@@ -112,14 +112,15 @@ function send_notification( $row, $customer, $addresses ) {
 		: sprintf( __( 'New product enquiry #%d', DOMAIN ), $row->id );
 	$body = $customer
 		? '<p>' . esc_html__( 'Thank you for contacting World Shading. Our sales team will check availability and pricing for your selection and reply by email.', DOMAIN ) . '</p>'
-		: '<p>' . esc_html__( 'Please follow up with the customer about pricing and availability.', DOMAIN ) . '</p>';
+		: '<p>' . esc_html__( 'Reply to the customer with pricing and availability for the selection below.', DOMAIN ) . '</p>'
+			. '<p><strong>' . esc_html__( 'Customer', DOMAIN ) . '</strong><br><a href="' . esc_url( 'mailto:' . $row->email ) . '">' . esc_html( $row->email ) . '</a></p>';
 	if ( ! $customer ) {
-		array_unshift( $fields, array( 'name' => __( 'Customer email', DOMAIN ), 'value' => $row->email ) );
+		$body .= '<h2>' . esc_html__( 'Requested item', DOMAIN ) . '</h2>';
 		$fields[] = array( 'name' => __( 'Product ID', DOMAIN ), 'value' => $row->product_id );
 	}
 	$body .= '<table cellspacing="0" cellpadding="8" width="100%">';
 	foreach ( $fields as $field ) {
-		$body .= '<tr><th align="left" style="border-bottom:1px solid #ddd">' . esc_html( $field['name'] ) . '</th><td style="border-bottom:1px solid #ddd">' . esc_html( $field['value'] ) . '</td></tr>';
+		$body .= '<tr><th scope="row" align="left" style="vertical-align:top;background-color:#f3f5f7;color:#25354a;padding:10px 12px;border-bottom:1px solid #ddd">' . esc_html( $field['name'] ) . '</th><td style="vertical-align:top;padding:10px 12px;border-bottom:1px solid #ddd">' . esc_html( $field['value'] ) . '</td></tr>';
 	}
 	$body .= '</table>';
 	$headers = "Content-Type: text/html; charset=UTF-8\r\n";
@@ -131,10 +132,10 @@ function send_notification( $row, $customer, $addresses ) {
 		}
 	} else {
 		$headers .= 'Reply-To: ' . $row->email . "\r\n";
-		$body .= '<p><a href="' . esc_url( admin_url( 'admin.php?page=wsc-enquiries' ) ) . '">' . esc_html__( 'View enquiries in WooCommerce', DOMAIN ) . '</a></p>';
+		$body .= '<p style="margin-top:24px"><a style="display:inline-block;background-color:#16334f;color:#fff;padding:10px 16px;text-decoration:none" href="' . esc_url( admin_url( 'admin.php?page=wsc-enquiries' ) ) . '">' . esc_html__( 'View enquiries in WooCommerce', DOMAIN ) . '</a></p>';
 	}
 	$mailer = WC()->mailer();
-	return $mailer->send( $customer ? $row->email : $addresses, $heading . ' | World Shading', $mailer->wrap_message( $heading, $body ), $headers );
+	return $mailer->send( $customer ? $row->email : $addresses, ( $customer ? $heading . ' | World Shading' : sprintf( __( 'Enquiry #%1$d — %2$s (Qty %3$d)', DOMAIN ), $row->id, $row->product_name, $row->quantity ) ), $mailer->wrap_message( $heading, $body ), $headers );
 }
 
 function deliver_both( $id ) {
