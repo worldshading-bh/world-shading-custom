@@ -1,0 +1,24 @@
+name: Publish plugin release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and package
+        shell: bash
+        run: |
+          set -eu
+          version=$(sed -n 's/^ \* Version: //p' world-shading-custom.php)
+          test "v$version" = "$GITHUB_REF_NAME"
+          test "$(sed -n 's/^Stable tag: //p' readme.txt)" = "$version"
+          find . -name '*.php' -print0 | xargs -0 -n1 php -l
+          git archive --format=zip --prefix=world-shading-custom/ -o "$RUNNER_TEMP/world-shading-custom.zip" HEAD
+      - name: Publish stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/world-shading-custom.zip" --verify-tag --generate-notes
