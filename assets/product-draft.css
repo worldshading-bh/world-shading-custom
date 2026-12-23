@@ -1,0 +1,46 @@
+/* Draft 32950 only. Native WoodMart controls and product data remain authoritative. */
+.elementor-32950 {--ws-ink:#0b1734;--ws-accent:#f04420;--ws-soft:#f6f8fa;color:var(--ws-ink);}
+.elementor-32950 .e-con,.elementor-32950 .elementor-widget{min-width:0}
+.elementor-32950 .product_title{color:var(--ws-ink);overflow-wrap:anywhere}
+.elementor-32950 .ws-product-gallery .wd-gallery-images .woocommerce-product-gallery__image>a{display:block;aspect-ratio:1/1;background:#fff}
+.elementor-32950 .ws-product-gallery .wd-gallery-images .woocommerce-product-gallery__image img{display:block;width:100%!important;height:100%!important;aspect-ratio:1/1;object-fit:contain}
+.elementor-32950 .ws-product-gallery .wd-gallery-thumb img{display:block;width:100%!important;height:auto!important;aspect-ratio:1/1;object-fit:contain}
+.elementor-32950 .wd-single-short-desc{font-size:15px;line-height:1.65;color:#52627a}
+.elementor-32950 .ws-draft-purchase .variations .label{white-space:normal;color:var(--ws-ink);padding-bottom:10px;font-size:15px;font-weight:600}
+.elementor-32950 .ws-draft-purchase .variations select{min-height:44px;max-width:100%}
+.elementor-32950 .ws-draft-purchase .wd-swatch.wd-text{min-width:76px;min-height:40px;padding-inline:16px}
+.elementor-32950 .ws-draft-purchase .woocommerce-variation-add-to-cart{display:grid;grid-template-columns:80px minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:center}
+.elementor-32950 .ws-draft-purchase .quantity{margin:0;height:48px;display:flex}
+.elementor-32950 .ws-draft-purchase .quantity input{min-width:0;flex:1;width:30px;height:48px}
+.elementor-32950 .ws-draft-purchase .quantity button{height:48px}
+.elementor-32950 .ws-draft-purchase .single_add_to_cart_button,.elementor-32950 .ws-draft-purchase .wd-buy-now-btn{min-height:48px;margin:0;white-space:normal;border-radius:40px}
+.elementor-32950 .ws-draft-purchase .wd-buy-now-btn{background:#fff!important;color:var(--ws-ink)!important;border:1px solid #cbd3de!important}
+.elementor-32950 .ws-draft-purchase .wd-buy-now-btn:hover{background:var(--ws-soft)!important}
+.elementor-32950 .ws-draft-purchase .single_add_to_cart_button:focus-visible,.elementor-32950 .ws-draft-purchase .wd-buy-now-btn:focus-visible{outline:2px solid var(--ws-ink);outline-offset:3px}
+.elementor-32950 .elementor-870>.e-con{background:var(--ws-soft)!important;border:0!important;box-shadow:none!important;border-radius:12px;padding:20px!important}
+.elementor-32950 .elementor-870 .elementor-element-60e7f1f,.elementor-32950 .elementor-870 .elementor-element-45527e93{width:100%!important}
+.elementor-32950 .elementor-870 a[href^="tel:"]{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.elementor-32950 .elementor-870 p{font-size:14px;line-height:1.6;margin-bottom:10px}
+.elementor-32950 .elementor-870 .woodmart-title-container{font-size:18px;color:var(--ws-ink)}
+.elementor-32950 .ws-draft-tabs .woocommerce-Tabs-panel{font-size:16px;line-height:1.65;color:var(--ws-ink)}
+.elementor-32950 .ws-draft-tabs .woocommerce-Tabs-panel p{max-width:85ch}
+.elementor-32950 .ws-draft-tabs table{width:100%;max-width:100%;table-layout:fixed}
+.elementor-32950 .ws-draft-tabs td,.elementor-32950 .ws-draft-tabs th{overflow-wrap:anywhere}
+.elementor-32950 .ws-draft-tabs .shop_attributes th{width:25%;text-align:start;vertical-align:top}
+.elementor-32950 .ws-draft-tabs .shop_attributes td{width:75%;text-align:start;vertical-align:top}
+.elementor-32950 .ws-product-recommendations .product-element-top{aspect-ratio:1/1;overflow:hidden;background:#fff}
+.elementor-32950 .ws-product-recommendations .product-image-link{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.elementor-32950 .ws-product-recommendations .product-image-link img{width:100%!important;height:100%!important;object-fit:contain}
+.elementor-32950 .ws-product-recommendations .product-element-bottom .variations_form,.elementor-32950 .ws-product-recommendations .wd-product-cats{display:none!important}
+.elementor-32950 .ws-product-recommendations .wd-entities-title{font-size:15px;line-height:1.4;min-height:2.8em;max-height:2.8em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:1024px){.elementor-32950 .elementor-870>.e-con{padding:20px!important}}
+@media(max-width:768px){
+.elementor-32950 .elementor-element-c37ab1c{align-items:flex-start;gap:10px}
+.elementor-32950 .elementor-element-1fa2b6c{flex-direction:column}
+.elementor-32950 .elementor-element-4a0e650,.elementor-32950 .elementor-element-fa91589{width:100%}
+.elementor-32950 .ws-draft-purchase .woocommerce-variation-add-to-cart{grid-template-columns:80px minmax(0,1fr);gap:10px}
+.elementor-32950 .ws-draft-purchase .wd-buy-now-btn{grid-column:1/-1}
+.elementor-32950 .ws-draft-tabs .wd-accordion-content{font-size:16px;line-height:1.6}
+.elementor-32950 .ws-draft-tabs .wd-accordion-content table{table-layout:fixed}
+.elementor-32950 .ws-product-recommendations .wd-entities-title{font-size:14px}
+}

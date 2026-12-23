@@ -1,0 +1,101 @@
+<?php
+namespace WorldShading\Enquiries;
+defined( 'ABSPATH' ) || exit;
+
+const META = '_wsc_enquiry_only';
+const DOMAIN = 'world-shading-custom';
+
+require_once __DIR__ . '/storage.php';
+require_once __DIR__ . '/submission.php';
+require_once __DIR__ . '/admin.php';
+
+function enabled( $product ) {
+	if ( ! $product instanceof \WC_Product ) {
+		return false;
+	}
+	if ( 'yes' === $product->get_meta( META, true ) ) {
+		return true;
+	}
+	$id = $product->is_type( 'variation' ) ? $product->get_parent_id() : $product->get_id();
+	return 'yes' === get_post_meta( $id, META, true );
+}
+
+add_action( 'add_meta_boxes_product', function () {
+	add_meta_box( 'wsc-enquiry-mode', __( 'Product enquiries', DOMAIN ), function ( $post ) {
+		echo '<input type="hidden" name="wsc_enquiry_editor" value="1">';
+		printf( '<label><input type="checkbox" name="%s" value="yes" %s> %s</label>',
+			esc_attr( META ), checked( 'yes', get_post_meta( $post->ID, META, true ), false ), esc_html__( 'Enquiry only', DOMAIN ) );
+		echo '<p>' . esc_html__( 'Accept enquiries for this product. Pricing and ERP mapping are optional.', DOMAIN ) . '</p>';
+	}, 'product', 'side' );
+} );
+add_action( 'woocommerce_admin_process_product_object', function ( $product ) {
+	if ( isset( $_POST['wsc_enquiry_editor'] ) ) {
+		$product->update_meta_data( META, isset( $_POST[ META ] ) ? 'yes' : 'no' );
+	}
+} );
+
+require_once __DIR__ . '/variations.php';
+
+function purchasable( $value, $product ) {
+	return enabled( $product ) ? false : $value;
+}
+add_filter( 'woocommerce_is_purchasable', __NAMESPACE__ . '\purchasable', 999, 2 );
+add_filter( 'woocommerce_variation_is_purchasable', __NAMESPACE__ . '\purchasable', 999, 2 );
+add_filter( 'woocommerce_add_to_cart_validation', function ( $valid, $id, $qty, $variation_id = 0 ) {
+	if ( enabled( wc_get_product( $variation_id ?: $id ) ) ) {
+		wc_add_notice( __( 'This product is available by enquiry.', DOMAIN ), 'error' );
+		return false;
+	}
+	return $valid;
+}, 999, 4 );
+add_filter( 'woocommerce_get_price_html', function ( $html, $product ) {
+	return enabled( $product ) ? '' : $html;
+}, 999, 2 );
+add_filter( 'woocommerce_structured_data_product', function ( $data, $product ) {
+	if ( enabled( $product ) ) {
+		unset( $data['offers'] );
+	}
+	return $data;
+}, 999, 2 );
+add_filter( 'woocommerce_loop_add_to_cart_link', function ( $link, $product ) {
+	return enabled( $product ) ? sprintf( '<a class="button" href="%s">%s</a>', esc_url( $product->get_permalink() ), esc_html__( 'Enquire', DOMAIN ) ) : $link;
+}, 999, 2 );
+
+// Keep the product layout's add-to-cart placement, including a WoodMart layout widget.
+// WooCommerce can skip the grouped/external template before the template filter runs.
+add_action( 'wp_loaded', function () {
+	foreach ( array( 'grouped', 'external' ) as $type ) {
+		$callback = 'woocommerce_' . $type . '_add_to_cart';
+		$priority = has_action( $callback, $callback );
+		if ( false !== $priority ) {
+			remove_action( $callback, $callback, $priority );
+			add_action( $callback, function () use ( $callback ) {
+				global $product;
+				if ( enabled( $product ) ) {
+					include __DIR__ . '/form.php';
+				} else {
+					$callback();
+				}
+			}, $priority );
+		}
+	}
+} );
+add_filter( 'wc_get_template', function ( $path, $name ) {
+	global $product;
+	if ( in_array( $name, array( 'single-product/add-to-cart/simple.php', 'single-product/add-to-cart/variable.php',
+		'single-product/add-to-cart/grouped.php', 'single-product/add-to-cart/external.php' ), true ) && enabled( $product ) ) {
+		return __DIR__ . '/form.php';
+	}
+	return $path;
+}, 999, 2 );
+
+function option_label( $key, $value ) {
+	if ( taxonomy_exists( $key ) ) {
+		$term = get_term_by( 'slug', $value, $key );
+		if ( $term ) {
+			return $term->name;
+		}
+	}
+	return $value;
+}
+

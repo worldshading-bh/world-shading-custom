@@ -1,0 +1,141 @@
+(() => {
+	'use strict';
+	const text = window.wscEnquiryText;
+	async function prepare(form) {
+		if (form.dataset.ready) return;
+		form.dataset.ready = '1';
+		const button = form.querySelector('[type=submit]');
+		const resend = form.querySelector('[data-resend]');
+		const status = form.querySelector('[role=status]');
+		const email = form.elements.email;
+		const code = form.elements.code;
+		let nonce, account, ticket = '', request, busy = false;
+		async function post(step) {
+			const body = new FormData(form);
+			Object.entries({action: 'wsc_enquiry', product: form.dataset.product, step, nonce, ticket, request})
+				.forEach(([key, value]) => body.set(key, value || ''));
+			const response = await fetch(form.action, {method: 'POST', credentials: 'same-origin', body});
+			const result = await response.json();
+			if (!result.success) throw new Error(result.data?.message || text.error);
+			return result.data;
+		}
+		function resetCode() {
+			ticket = '';
+			code.value = '';
+			code.disabled = true;
+			form.querySelector('[data-code]').hidden = true;
+			resend.hidden = true;
+			button.textContent = account ? text.send : text.code;
+		}
+		async function initialize() {
+			const data = await post('init');
+			nonce = data.nonce;
+			account = data.account;
+			request = crypto.randomUUID();
+			email.disabled = account;
+			form.querySelector('[data-email]').hidden = account;
+			resetCode();
+		}
+		async function submit(event) {
+			event.preventDefault();
+			if (busy) return;
+			busy = true;
+			button.disabled = resend.disabled = true;
+			status.textContent = '';
+			let done = false;
+			try {
+				if (!request) {
+					await initialize();
+					return;
+				}
+				if (!account && !ticket) {
+					const data = await post('code');
+					ticket = data.ticket;
+					form.querySelector('[data-code]').hidden = false;
+					code.disabled = resend.hidden = false;
+					button.textContent = text.verify;
+					status.textContent = text.sent;
+					code.focus();
+				} else {
+					const data = await post('submit');
+					done = true;
+					for (const input of form.elements) input.disabled = true;
+					resend.hidden = true;
+					status.textContent = text.saved.replace('%s', data.reference);
+				}
+			} catch (error) {
+				status.textContent = error.message || text.error;
+			} finally {
+				busy = false;
+				button.disabled = resend.disabled = done;
+			}
+		}
+		form.addEventListener('submit', submit);
+		form.addEventListener('input', event => {
+			if (event.target !== code && ticket) {
+				resetCode();
+				status.textContent = '';
+			}
+		});
+		resend.addEventListener('click', () => {
+			resetCode();
+			form.requestSubmit();
+		});
+		// WoodMart delegates cart clicks at document level. This button submits its own form.
+		button.addEventListener('click', event => event.stopPropagation());
+		if (form.hasAttribute('data-mixed')) {
+			const native = window.jQuery(form).prevAll('form.variations_form').first();
+			let current = 0;
+			function measureActions() {
+				const row = native.find('.woocommerce-variation-add-to-cart').get(0);
+				if (!row || form.hidden) return;
+				native.removeClass('wsc-show-enquiry');
+				
+				const buttonWidth = row.querySelector('.single_add_to_cart_button')?.getBoundingClientRect().width;
+				native.addClass('wsc-show-enquiry');
+				if (buttonWidth) {
+					
+					form.style.setProperty('--wsc-button-width', buttonWidth + 'px');
+				}
+			}
+			window.addEventListener('resize', measureActions);
+			function select(variation) {
+				const active = Boolean(variation && variation.wsc_enquiry);
+				native.toggleClass('wsc-show-enquiry', active);
+				form.hidden = !active;
+				if (!active) { current = 0; return; }
+				requestAnimationFrame(measureActions);
+				if (current !== variation.variation_id) {
+					current = variation.variation_id;
+					request = crypto.randomUUID();
+					for (const input of form.elements) input.disabled = false;
+					email.disabled = !!account;
+					resetCode();
+					status.textContent = '';
+					form.elements.quantity.value = native.find('input.qty').val() || 1;
+				}
+				for (const picker of native.find('select[name^="attribute_"]')) {
+					const field = form.elements.namedItem('options[' + picker.name + ']');
+					if (field && field.value !== picker.value) {
+						field.value = picker.value;
+						resetCode();
+					}
+				}
+			}
+			native.on('found_variation.wsc', (event, variation) => select(variation));
+			native.on('reset_data.wsc hide_variation.wsc', () => select(null));
+			native.trigger('check_variations');
+		}
+		try {
+			await initialize();
+		} catch {
+			status.textContent = text.error;
+		}
+		button.disabled = false;
+	}
+	function scan() { document.querySelectorAll('.wsc-enquiry:not([data-ready])').forEach(prepare); }
+	scan();
+	document.addEventListener('DOMContentLoaded', scan);
+	if (window.jQuery) window.jQuery(document).on('wdQuickViewOpen woodmart-quick-view-displayed', scan);
+})();
+
