@@ -11,15 +11,18 @@ function token() {
 }
 
 function headers( $accept ) {
-	return array(
+	$headers = array(
 		'Accept' => $accept,
-		'Authorization' => 'Bearer ' . token(),
 		'X-GitHub-Api-Version' => '2022-11-28',
 	);
+	if ( token() ) {
+		$headers['Authorization'] = 'Bearer ' . token();
+	}
+	return $headers;
 }
 
 add_filter( 'update_plugins_github.com', function ( $previous, $data, $file ) {
-	if ( PLUGIN !== $file || REPOSITORY !== $data['UpdateURI'] || ! token() ) {
+	if ( PLUGIN !== $file || REPOSITORY !== $data['UpdateURI'] ) {
 		return $previous;
 	}
 	$response = wp_safe_remote_get( API . '/releases/latest', array(
@@ -66,7 +69,7 @@ add_filter( 'upgrader_pre_download', function ( $result, $package ) {
 		return $temp;
 	}
 	wp_delete_file( $temp );
-	return new \WP_Error( 'wsc_update_download', 'Could not download the private release. Check the World Shading Updates connection.' );
+	return new \WP_Error( 'wsc_update_download', 'Could not download the release. Check the World Shading Updates connection.' );
 }, 10, 2 );
 
 add_filter( 'auto_update_plugin', function ( $enabled, $item ) {
@@ -87,13 +90,15 @@ function settings() {
 	if ( isset( $_POST['wsc_connect'] ) ) {
 		check_admin_referer( 'wsc_update_connection' );
 		$new = trim( sanitize_text_field( wp_unslash( $_POST['wsc_token'] ?? '' ) ) );
-		if ( ! defined( 'WSC_GITHUB_READ_TOKEN' ) && '' !== $new ) {
+		if ( ! defined( 'WSC_GITHUB_READ_TOKEN' ) && isset( $_POST['wsc_remove_token'] ) ) {
+			delete_option( 'wsc_github_read_token' );
+		} elseif ( ! defined( 'WSC_GITHUB_READ_TOKEN' ) && '' !== $new ) {
 			update_option( 'wsc_github_read_token', $new, false );
 		}
-		$response = token() ? wp_safe_remote_get( API, array( 'headers' => headers( 'application/vnd.github+json' ), 'redirection' => 0 ) ) : null;
+		$response = wp_safe_remote_get( API, array( 'headers' => headers( 'application/vnd.github+json' ), 'redirection' => 0 ) );
 		$repo = $response ? json_decode( wp_remote_retrieve_body( $response ), true ) : null;
-		$notice = ! empty( $repo['private'] ) && 'worldshading-bh/world-shading-custom' === ( $repo['full_name'] ?? '' )
-			? 'Private repository connection verified.' : 'Could not verify access to the private repository.';
+		$notice = 'worldshading-bh/world-shading-custom' === ( $repo['full_name'] ?? '' )
+			? ( token() ? 'Repository connection verified with token.' : 'Public repository connection verified without a token.' ) : 'Could not verify repository access.';
 		delete_site_transient( 'update_plugins' );
 		wp_update_plugins();
 	}
@@ -104,7 +109,8 @@ function settings() {
 	<form method="post"><?php wp_nonce_field( 'wsc_update_connection' ); ?>
 	<?php if ( ! defined( 'WSC_GITHUB_READ_TOKEN' ) ) : ?>
 	<p><label>Repository read token <input type="password" name="wsc_token" autocomplete="new-password" class="regular-text"></label></p>
-	<p>Use a fine-grained token limited to this repository with Contents (read-only). Leave blank to keep the current token.</p>
+	<p>Public releases work without a token. Leave blank to keep an existing token.</p>
+	<?php if ( token() ) : ?><p><label><input type="checkbox" name="wsc_remove_token" value="1"> Remove saved token and check without it</label></p><?php endif; ?>
 	<?php endif; ?>
 	<?php submit_button( 'Check connection and updates', 'primary', 'wsc_connect' ); ?>
 	</form></div><?php
