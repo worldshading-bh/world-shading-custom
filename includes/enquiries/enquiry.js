@@ -2,6 +2,19 @@
 	'use strict';
 	const text = window.wscEnquiryText;
 	const sessions = new Map();
+	function showConfirmation(form, reference, status) {
+		const template = form.querySelector('template[data-confirmation]');
+		const dialog = template?.content.firstElementChild.cloneNode(true);
+		if (!dialog || typeof dialog.showModal !== 'function') return;
+		dialog.querySelector('[data-reference]').textContent = reference;
+		dialog.querySelector('button').addEventListener('click', () => dialog.close());
+		dialog.addEventListener('close', () => {
+			dialog.remove();
+			status.focus({preventScroll: true});
+		}, {once: true});
+		document.body.append(dialog);
+		dialog.showModal();
+	}
 	async function prepare(form) {
 		if (form.dataset.ready) return;
 		form.dataset.ready = '1';
@@ -72,6 +85,7 @@
 					for (const input of form.elements) input.disabled = true;
 					resend.hidden = true;
 					status.textContent = text.saved.replace('%s', data.reference);
+					showConfirmation(form, data.reference, status);
 				}
 			} catch (error) {
 				status.textContent = error.message || text.error;

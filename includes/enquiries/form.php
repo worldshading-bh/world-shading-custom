@@ -16,9 +16,9 @@ if ( wp_doing_ajax() && ! wp_script_is( 'wsc-enquiry', 'done' ) ) {
 
 }
 
-wp_enqueue_style( 'wsc-enquiry', plugins_url( 'enquiry.css', __FILE__ ), array(), '1.18.4' );
+wp_enqueue_style( 'wsc-enquiry', plugins_url( 'enquiry.css', __FILE__ ), array(), '1.18.7' );
 
-wp_enqueue_script( 'wsc-enquiry', plugins_url( 'enquiry.js', __FILE__ ), array( 'jquery' ), '1.18.4', true );
+wp_enqueue_script( 'wsc-enquiry', plugins_url( 'enquiry.js', __FILE__ ), array( 'jquery' ), '1.18.7', true );
 
 wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 
@@ -77,7 +77,15 @@ wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 	</div>
 	<button type="button" data-resend hidden><?php esc_html_e( 'Request another code', DOMAIN ); ?></button>
 
-	<span role="status" aria-live="polite"></span>
+	<span role="status" aria-live="polite" tabindex="-1"></span>
+	<template data-confirmation>
+		<dialog class="wsc-enquiry-confirmation" aria-label="<?php esc_attr_e( 'Enquiry received', DOMAIN ); ?>">
+			<h2><?php esc_html_e( 'Enquiry received', DOMAIN ); ?></h2>
+			<p><?php esc_html_e( 'Thank you. Our team will get back to you by email about pricing and availability.', DOMAIN ); ?></p>
+			<p><?php esc_html_e( 'Your reference', DOMAIN ); ?> <strong data-reference></strong></p>
+			<button type="button" class="button alt" autofocus><?php esc_html_e( 'Done', DOMAIN ); ?></button>
+		</dialog>
+	</template>
 
 	<noscript><?php esc_html_e( 'Enable JavaScript to send an enquiry.', DOMAIN ); ?></noscript>
 
