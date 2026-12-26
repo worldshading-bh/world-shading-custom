@@ -2,7 +2,7 @@
 /**
  * Plugin Name: World Shading Custom
  * Description: Small, modular store features for World Shading. Includes per-product variation image swatches for WoodMart.
- * Version: 1.18.9
+ * Version: 1.18.14
  * Update URI: https://github.com/worldshading-bh/world-shading-custom
  * Author: World Shading
  * Requires at least: 6.2
@@ -71,6 +71,7 @@ foreach ( array(
     'product-draft-specifications.php',
     'product-draft-reviews.php',
     'checkout-draft-preview.php',
+    'pickup-address.php',
     'mpgs-direct-redirect.php',
 ) as $module ) {
     require_once __DIR__ . '/includes/features/' . $module;

@@ -24,29 +24,8 @@ function wsc_shop_sidebar_related_categories( $term ) {
 }
 
 function wsc_shop_category_suggestion_image_id( $term ) {
-    $assigned = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
-    if ( $assigned ) { return $assigned; }
-    $version = class_exists( 'WC_Cache_Helper' ) ? WC_Cache_Helper::get_transient_version( 'product' ) : '1';
-    $key = 'wsc_cat_image_' . (int) $term->term_id . '_' . md5( $version );
-    $cached = get_transient( $key );
-    if ( false !== $cached ) { return (int) $cached; }
-    $tax_query = array( array( 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => array( (int) $term->term_id ) ) );
-    if ( function_exists( 'wc_get_product_visibility_term_ids' ) ) {
-        $visibility = wc_get_product_visibility_term_ids();
-        if ( ! empty( $visibility['exclude-from-catalog'] ) ) {
-            $tax_query[] = array( 'taxonomy' => 'product_visibility', 'field' => 'term_taxonomy_id', 'terms' => array( $visibility['exclude-from-catalog'] ), 'operator' => 'NOT IN' );
-        }
-    }
-    $products = get_posts( array( 'post_type' => 'product', 'post_status' => 'publish',
-        'posts_per_page' => 1, 'fields' => 'ids', 'orderby' => 'ID', 'order' => 'ASC',
-        'no_found_rows' => true, 'suppress_filters' => false, 'tax_query' => $tax_query,
-        'meta_query' => array( array( 'key' => '_thumbnail_id', 'value' => 0, 'compare' => '>', 'type' => 'NUMERIC' ) ) ) );
-    $image_id = $products ? (int) get_post_thumbnail_id( $products[0] ) : 0;
-    // Cache both a match and a miss; product changes invalidate the WooCommerce version.
-    set_transient( $key, $image_id, HOUR_IN_SECONDS );
-    return $image_id;
+    return (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
 }
-
 add_filter( 'elementor/widget/render_content', static function ( $html, $widget ) {
     if ( 'wd_sidebar' !== $widget->get_name() || ! wsc_shop_compact_enabled()
         || ! is_product_category() || ! wsc_shop_sidebar_is_empty( $html ) ) { return $html; }

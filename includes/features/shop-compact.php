@@ -12,6 +12,6 @@ add_action( 'wp', static function () {
     if ( ! wsc_shop_compact_enabled() ) { return; }
     add_filter( 'body_class', static function ( $classes ) { $classes[] = 'wsc-shop-compact'; return $classes; } );
     add_action( 'wp_enqueue_scripts', static function () {
-        wp_enqueue_style( 'wsc-shop-compact', plugins_url( 'assets/css/shop-compact.css', dirname( __DIR__, 2 ) . '/world-shading-custom.php' ), array(), '1.0.3' );
+        wp_enqueue_style( 'wsc-shop-compact', plugins_url( 'assets/css/shop-compact.css', dirname( __DIR__, 2 ) . '/world-shading-custom.php' ), array(), '1.0.6' );
     }, 30 );
 }, 6 );

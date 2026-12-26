@@ -4,7 +4,25 @@ namespace WorldShading\Custom\ShopCategoryPriority;
 defined( 'ABSPATH' ) || exit;
 
 const META_KEY = '_wsc_shop_priority';
-const DEFAULT_PRIORITY = 30;
+// Convert existing fabric and net positions into editable values once.
+function migrate_priorities() {
+    if ( get_option( 'wsc_shop_priority_migrated' ) ) {
+        return;
+    }
+    $terms = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false ) );
+    if ( is_wp_error( $terms ) ) {
+        return;
+    }
+    $initial = array( 'pvc-fabrics' => 10, 'acrylic-fabric' => 10, 'hdpe-shade-net' => 20, 'garden-shade-net' => 20 );
+    foreach ( $terms as $term ) {
+        if ( isset( $initial[ $term->slug ] ) ) {
+            add_term_meta( $term->term_id, META_KEY, $initial[ $term->slug ], true );
+        }
+    }
+    update_option( 'wsc_shop_priority_migrated', 1, false );
+    do_action( 'litespeed_purge_all' );
+}
+add_action( 'admin_init', __NAMESPACE__ . '\migrate_priorities' );
 
 function priority_map() {
     $terms = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false ) );
@@ -12,32 +30,27 @@ function priority_map() {
         return array();
     }
     update_termmeta_cache( wp_list_pluck( $terms, 'term_id' ) );
-    $defaults = array(
-        'pvc-fabrics' => 10, 'acrylic-fabric' => 10,
-        'hdpe-shade-net' => 20, 'garden-shade-net' => 20,
-        'accessories-ss-gi' => 40, 'iron-accessories' => 40, 'sunshade-accessories' => 40,
-        'building-materials-tools' => 40, 'machinery' => 40, 'sewing-machine' => 40,
-    );
     $by_id = array_column( $terms, null, 'term_id' );
     $map = array();
     foreach ( $terms as $term ) {
-        $ancestor = $term;
-        $seen = array();
+        $source = $term;
         $priority = null;
-        while ( $ancestor && ! isset( $seen[ $ancestor->term_id ] ) ) {
-            $value = get_term_meta( $ancestor->term_id, META_KEY, true );
+        $seen = array();
+        while ( $source && ! isset( $seen[ $source->term_id ] ) ) {
+            $value = get_term_meta( $source->term_id, META_KEY, true );
             if ( '' !== $value ) {
                 $priority = (int) $value;
                 break;
             }
-            if ( isset( $defaults[ $ancestor->slug ] ) ) {
-                $priority = $defaults[ $ancestor->slug ];
-                break;
-            }
-            $seen[ $ancestor->term_id ] = true;
-            $ancestor = $by_id[ $ancestor->parent ] ?? null;
+            $seen[ $source->term_id ] = true;
+            $source = $by_id[ $source->parent ] ?? null;
         }
-        $map[ $term->term_id ] = array( 'priority' => $priority, 'tt_id' => (int) $term->term_taxonomy_id );
+        $map[ $term->term_id ] = array(
+            'priority' => $priority,
+            'inherited' => null !== $priority && $source->term_id !== $term->term_id,
+            'tt_id' => (int) $term->term_taxonomy_id,
+            'parent' => (int) $term->parent,
+        );
     }
     return $map;
 }
@@ -48,30 +61,49 @@ function order_shop_products( $orderby, $query ) {
         'product_query' !== $query->get( 'wc_query' ) || 'menu_order title' !== $query->get( 'orderby' ) ) {
         return $orderby;
     }
-    $ids = array();
-    foreach ( priority_map() as $entry ) {
-        // An ordinary category does not cancel a specifically ranked category.
-        if ( null !== $entry['priority'] ) {
-            $ids[ $entry['priority'] ][] = $entry['tt_id'];
+    $map = priority_map();
+    $ranked = array_filter( $map, static function ( $entry ) {
+        return null !== $entry['priority'];
+    } );
+    if ( ! $ranked ) {
+        return $orderby;
+    }
+    // get_terms returns name order. The stable sort preserves that order for equal ranks.
+    uasort( $ranked, static function ( $a, $b ) {
+        return $a['priority'] <=> $b['priority'];
+    } );
+    $descendants = array();
+    foreach ( $ranked as $entry ) {
+        $parent = $entry['parent'];
+        $seen = array();
+        while ( isset( $map[ $parent ] ) && ! isset( $seen[ $parent ] ) ) {
+            $descendants[ $parent ][] = $entry['tt_id'];
+            $seen[ $parent ] = true;
+            $parent = $map[ $parent ]['parent'];
         }
     }
-    ksort( $ids, SORT_NUMERIC );
     global $wpdb;
+    $assigned = "SELECT 1 FROM {$wpdb->term_relationships} AS rel WHERE rel.object_id = {$wpdb->posts}.ID AND rel.term_taxonomy_id";
     $cases = array();
-    foreach ( $ids as $rank => $term_ids ) {
-        $list = implode( ',', $term_ids );
-        $cases[] = "WHEN EXISTS (SELECT 1 FROM {$wpdb->term_relationships} AS rel WHERE rel.object_id = {$wpdb->posts}.ID AND rel.term_taxonomy_id IN ($list)) THEN $rank";
+    foreach ( $ranked as $id => $entry ) {
+        $match = "EXISTS ($assigned = {$entry['tt_id']})";
+        if ( isset( $descendants[ $id ] ) ) {
+            $children = implode( ',', $descendants[ $id ] );
+            $match .= " AND NOT EXISTS ($assigned IN ($children))";
+        }
+        $cases[] = 'WHEN ' . $match . ' THEN ' . count( $cases );
     }
-    return $cases ? 'CASE ' . implode( ' ', $cases ) . ' ELSE ' . DEFAULT_PRIORITY . ' END ASC, ' . $orderby . ", {$wpdb->posts}.ID ASC" : $orderby;
+    return 'CASE ' . implode( ' ', $cases ) . ' ELSE ' . count( $cases ) .
+        " END ASC, {$wpdb->posts}.post_title ASC, {$wpdb->posts}.ID ASC";
+
 }
 add_filter( 'posts_orderby', __NAMESPACE__ . '\order_shop_products', 20, 2 );
 
 function field( $term_id = 0 ) {
     $value = $term_id ? get_term_meta( $term_id, META_KEY, true ) : '';
-    $effective = $term_id ? ( priority_map()[ $term_id ]['priority'] ?? DEFAULT_PRIORITY ) : '';
     wp_nonce_field( 'wsc_shop_priority', 'wsc_shop_priority_nonce', false );
-    printf( '<input type="number" id="wsc_shop_priority" name="wsc_shop_priority" min="0" max="9999" step="1" value="%s" placeholder="%s" aria-describedby="wsc-priority-help">', esc_attr( $value ), esc_attr( $effective ) );
-    echo '<p class="description" id="wsc-priority-help">Lower numbers appear first on the main Shop page. Leave blank to use the category default or inherit the parent priority. Other categories default to 30.</p>';
+    printf( '<input type="number" id="wsc_shop_priority" name="wsc_shop_priority" min="0" max="9999" step="1" value="%s" placeholder="Automatic" aria-describedby="wsc-priority-help">', esc_attr( $value ) );
+    echo '<p class="description" id="wsc-priority-help">Lower numbers appear first on the main Shop page. Leave blank to use the nearest parent priority. Products without a ranked category come last. Equal priorities sort by category name, then product name.</p>';
 }
 
 add_action( 'product_cat_edit_form_fields', function ( $term ) {
@@ -119,5 +151,9 @@ add_filter( 'manage_product_cat_custom_column', function ( $output, $column, $te
     if ( null === $map ) {
         $map = priority_map();
     }
-    return esc_html( $map[ $term_id ]['priority'] ?? DEFAULT_PRIORITY );
+    $entry = $map[ $term_id ] ?? null;
+    if ( ! isset( $entry['priority'] ) ) {
+        return 'Unranked';
+    }
+    return esc_html( $entry['priority'] . ( $entry['inherited'] ? ' (inherited)' : '' ) );
 }, 10, 3 );
