@@ -70,7 +70,7 @@ function submit() {
 		fail( $selected->get_error_message() );
 	}
 	list( $item, $specs ) = $selected;
-	if ( ! enabled( $item ) ) {
+	if ( ! enabled( $item ) && ! enabled( $product ) ) {
 		fail( __( 'This selection is available to buy. Choose an enquiry-only option.', DOMAIN ) );
 	}
 	$user = get_current_user_id();

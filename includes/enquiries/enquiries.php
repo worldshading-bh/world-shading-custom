@@ -10,7 +10,7 @@ require_once __DIR__ . '/submission.php';
 require_once __DIR__ . '/admin.php';
 require_once __DIR__ . '/account.php';
 
-function enabled( $product ) {
+function manually_enabled( $product ) {
 	if ( ! $product instanceof \WC_Product ) {
 		return false;
 	}
@@ -19,6 +19,11 @@ function enabled( $product ) {
 	}
 	$id = $product->is_type( 'variation' ) ? $product->get_parent_id() : $product->get_id();
 	return 'yes' === get_post_meta( $id, META, true );
+}
+
+// Use WooCommerce's effective status, including the on-backorder state.
+function enabled( $product ) {
+	return $product instanceof \WC_Product && ( ! $product->is_in_stock() || manually_enabled( $product ) );
 }
 
 add_action( 'add_meta_boxes_product', function () {
@@ -50,10 +55,10 @@ add_filter( 'woocommerce_add_to_cart_validation', function ( $valid, $id, $qty, 
 	return $valid;
 }, 999, 4 );
 add_filter( 'woocommerce_get_price_html', function ( $html, $product ) {
-	return enabled( $product ) ? '' : $html;
+	return manually_enabled( $product ) ? '' : $html;
 }, 999, 2 );
 add_filter( 'woocommerce_structured_data_product', function ( $data, $product ) {
-	if ( enabled( $product ) ) {
+	if ( manually_enabled( $product ) ) {
 		unset( $data['offers'] );
 	}
 	return $data;
