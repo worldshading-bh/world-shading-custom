@@ -40,7 +40,7 @@
 			code.disabled = true;
 			form.querySelector('[data-code]').hidden = true;
 			resend.hidden = true;
-			label.textContent = account ? text.send : text.code;
+			label.textContent = text.send;
 		}
 		async function initialize() {
 			if (!sessions.has(form.action)) {

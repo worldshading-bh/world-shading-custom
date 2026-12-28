@@ -95,6 +95,23 @@ add_filter( 'wc_get_template', function ( $path, $name ) {
 	return $path;
 }, 999, 2 );
 
+// WoodMart can finish the Elementor cart widget with just a stock notice,
+// before WooCommerce asks for an add-to-cart template.
+add_filter( 'elementor/widget/render_content', function ( $content, $widget ) {
+	if ( 'wd_single_product_add_to_cart' !== $widget->get_name() || ! is_product()
+		|| false !== strpos( $content, 'class="wsc-enquiry"' ) ) {
+		return $content;
+	}
+	$product = wc_get_product( get_queried_object_id() );
+	if ( ! $product || $product->is_in_stock() || 'publish' !== $product->get_status()
+		|| post_password_required( $product->get_id() ) ) {
+		return $content;
+	}
+	ob_start();
+	include __DIR__ . '/form.php';
+	return $content . ob_get_clean();
+}, 99, 2 );
+
 function option_label( $key, $value ) {
 	if ( taxonomy_exists( $key ) ) {
 		$term = get_term_by( 'slug', $value, $key );

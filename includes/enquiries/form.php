@@ -4,7 +4,9 @@ namespace WorldShading\Enquiries;
 
 defined( 'ABSPATH' ) || exit;
 
-global $product;
+if ( ! isset( $product ) ) {
+	global $product;
+}
 
 // Quick-view fragments may be injected after footer scripts have already run.
 
@@ -18,7 +20,7 @@ if ( wp_doing_ajax() && ! wp_script_is( 'wsc-enquiry', 'done' ) ) {
 
 wp_enqueue_style( 'wsc-enquiry', plugins_url( 'enquiry.css', __FILE__ ), array(), '1.18.7' );
 
-wp_enqueue_script( 'wsc-enquiry', plugins_url( 'enquiry.js', __FILE__ ), array( 'jquery' ), '1.18.7', true );
+wp_enqueue_script( 'wsc-enquiry', plugins_url( 'enquiry.js', __FILE__ ), array( 'jquery' ), '1.18.16', true );
 
 wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 
@@ -63,7 +65,7 @@ wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 
 	<?php endforeach; ?>
 
-	<p hidden data-email><label><?php esc_html_e( 'Email address', DOMAIN ); ?> <input name="email" type="email" maxlength="254" autocomplete="email" disabled required></label></p>
+	<p hidden data-email><label><?php esc_html_e( 'Email address', DOMAIN ); ?> <input name="email" type="email" maxlength="254" autocomplete="email" disabled required></label><br><small><?php esc_html_e( 'We will email you a verification code.', DOMAIN ); ?></small></p>
 
 	<p hidden data-code><label><?php esc_html_e( 'Verification code', DOMAIN ); ?> <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" disabled required></label></p>
 
