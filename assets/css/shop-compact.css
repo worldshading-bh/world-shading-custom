@@ -87,3 +87,18 @@
   margin-block-start: 10px;
   transform: none;
 }
+
+@media (max-width: 767px) {
+	.wd-products .wd-add-btn .button.wsc-card-enquiry {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		inline-size: 40px;
+		block-size: 40px;
+		min-width: 0;
+		min-height: 0;
+		padding: 0;
+	}
+	.wd-products .wd-add-btn .wsc-card-enquiry > svg { display: block !important; }
+	.wd-products .wd-add-btn .wsc-card-enquiry > span { display: none; }
+}

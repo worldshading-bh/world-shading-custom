@@ -64,7 +64,15 @@ add_filter( 'woocommerce_structured_data_product', function ( $data, $product ) 
 	return $data;
 }, 999, 2 );
 add_filter( 'woocommerce_loop_add_to_cart_link', function ( $link, $product ) {
-	return enabled( $product ) ? sprintf( '<a class="button" href="%s">%s</a>', esc_url( $product->get_permalink() ), esc_html__( 'Enquire', DOMAIN ) ) : $link;
+	if ( ! enabled( $product ) ) {
+		return $link;
+	}
+	$url = esc_url( $product->get_permalink() );
+	$text = esc_html__( 'Enquire', DOMAIN );
+	return sprintf(
+		'<a class="button wsc-card-enquiry" href="%1$s" aria-label="%2$s"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="display:none"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H9l-5.5 2 1.3-5A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 10h8M8 14h5"/></svg><span>%3$s</span></a>',
+		$url, esc_attr( sprintf( __( 'Enquire about %s', DOMAIN ), $product->get_name() ) ), $text
+	);
 }, 999, 2 );
 
 // Keep the product layout's add-to-cart placement, including a WoodMart layout widget.
