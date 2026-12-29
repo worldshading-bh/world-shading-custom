@@ -90,9 +90,10 @@
 
 @media (max-width: 767px) {
 	.wd-products .wd-add-btn .button.wsc-card-enquiry {
-		display: inline-flex;
+		display: flex;
 		align-items: center;
 		justify-content: center;
+		margin-inline: 0 auto;
 		inline-size: 40px;
 		block-size: 40px;
 		min-width: 0;

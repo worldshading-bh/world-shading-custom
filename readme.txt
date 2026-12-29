@@ -2,7 +2,7 @@
 Contributors: World Shading
 Requires at least: 6.2
 Requires PHP: 7.4
-Stable tag: 1.18.27
+Stable tag: 1.18.28
 License: GPL-3.0-or-later
 
 Small, modular store customizations for World Shading.
@@ -57,6 +57,9 @@ non-autoloaded option. A second bulk action restores them for selected terms.
 These administrative actions are not loaded on customer-facing requests.
 
 == Changelog ==
+
+= 1.18.28 =
+* Align the mobile enquiry icon with the native cart corner.
 
 = 1.18.27 =
 * Show a compact enquiry icon in the corner of mobile shop cards.
