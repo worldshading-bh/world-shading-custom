@@ -18,9 +18,9 @@ if ( wp_doing_ajax() && ! wp_script_is( 'wsc-enquiry', 'done' ) ) {
 
 }
 
-wp_enqueue_style( 'wsc-enquiry', plugins_url( 'enquiry.css', __FILE__ ), array(), '1.18.21' );
+wp_enqueue_style( 'wsc-enquiry', plugins_url( 'enquiry.css', __FILE__ ), array(), '1.18.24' );
 
-wp_enqueue_script( 'wsc-enquiry', plugins_url( 'enquiry.js', __FILE__ ), array( 'jquery' ), '1.18.21', true );
+wp_enqueue_script( 'wsc-enquiry', plugins_url( 'enquiry.js', __FILE__ ), array( 'jquery' ), '1.18.24', true );
 
 wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 
@@ -46,6 +46,32 @@ wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 	<input type="hidden" name="options[<?php echo esc_attr( wc_variation_attribute_name( $name ) ); ?>]">
 
 	<?php continue; endif; ?>
+
+    <?php if ( in_array( $name, (array) $product->get_meta( \WSC_Variation_Image_Swatches::SETTINGS ), true ) ) :
+        $images = (array) $product->get_meta( \WSC_Variation_Image_Swatches::MAP );
+        $default = $product->get_variation_default_attribute( $name );
+        if ( function_exists( 'woodmart_enqueue_inline_style' ) ) {
+            woodmart_enqueue_inline_style( 'woo-mod-swatches-base' );
+            woodmart_enqueue_inline_style( 'woo-mod-swatches-style-4' );
+        }
+        ?>
+        <div><strong><?php echo esc_html( wc_attribute_label( $name, $product ) ); ?></strong></div>
+        <div class="wd-swatches-product wd-swatches-single wd-bg-style-4 wd-text-style-4 wd-dis-style-3 wd-size-large wd-shape-rounded" role="radiogroup" aria-label="<?php echo esc_attr( wc_attribute_label( $name, $product ) ); ?>">
+        <?php foreach ( $choices as $choice ) :
+            $term = get_term_by( 'slug', $choice, $name );
+            $image_id = $term ? ( $images[ $term->term_id ] ?? get_term_meta( $term->term_id, 'image', true ) ) : 0;
+            $label = option_label( $name, $choice );
+            $image_id = is_array( $image_id ) ? ( $image_id['id'] ?? 0 ) : $image_id;
+            $image = $image_id ? wp_get_attachment_image( (int) $image_id, 'woocommerce_thumbnail', false, array( 'alt' => $label ) ) : '';
+            ?>
+            <label style="margin:0" class="wd-swatch <?php echo $image ? 'wd-bg' : 'wd-text'; ?><?php echo $default === $choice ? ' wd-active' : ''; ?>" title="<?php echo esc_attr( $label ); ?>">
+                <input type="radio" class="screen-reader-text" required name="options[<?php echo esc_attr( wc_variation_attribute_name( $name ) ); ?>]" value="<?php echo esc_attr( $choice ); ?>" aria-label="<?php echo esc_attr( $label ); ?>" <?php checked( $default, $choice ); ?>>
+                <?php if ( $image ) : ?><span class="wd-swatch-bg"><?php echo $image; ?></span><?php endif; ?>
+                <span class="wd-swatch-text"><?php echo esc_html( $label ); ?></span>
+            </label>
+        <?php endforeach; ?>
+        </div>
+    <?php continue; endif; ?>
 
 	<p><label><?php echo esc_html( wc_attribute_label( $name, $product ) ); ?>
 

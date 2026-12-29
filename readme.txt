@@ -2,7 +2,7 @@
 Contributors: World Shading
 Requires at least: 6.2
 Requires PHP: 7.4
-Stable tag: 1.18.21
+Stable tag: 1.18.24
 License: GPL-3.0-or-later
 
 Small, modular store customizations for World Shading.
@@ -58,8 +58,11 @@ These administrative actions are not loaded on customer-facing requests.
 
 == Changelog ==
 
-= 1.18.21 =
+= 1.18.24 =
 * Preview the product, selected specs and quantity in the enquiry dialog, with a primary send button.
+
+= 1.18.23 =
+* Support image swatches on enquiry-only products.
 
 = 1.18.20 =
 * Apply cart shipping address changes before rendering prices. Keep the VAT breakdown in checkout totals and omit repeated item labels.

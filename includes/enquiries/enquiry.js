@@ -18,6 +18,12 @@
 	async function prepare(form) {
 		if (form.dataset.ready) return;
 		form.dataset.ready = '1';
+        form.addEventListener('change', event => {
+            const group = event.target.closest('.wd-swatches-product');
+            if (group) group.querySelectorAll('.wd-swatch').forEach(label => {
+                label.classList.toggle('wd-active', label.querySelector('input').checked);
+            });
+        });
 		const button = form.querySelector('[type=submit]');
 		const label = button;
 		const opener = form.querySelector('[data-open-enquiry]');
@@ -100,13 +106,14 @@
 		}
 		opener.addEventListener('click', event => {
 			event.stopPropagation();
-			for (const field of form.querySelectorAll('select, input[name=quantity]')) {
+			for (const field of form.querySelectorAll('select, input[type=radio], input[name=quantity]')) {
 				if (!field.reportValidity()) return;
 			}
 			review.querySelector('[data-preview-quantity]').textContent = form.elements.quantity.value;
 			for (const value of review.querySelectorAll('[data-preview-option]')) {
-				const field = form.elements.namedItem('options[' + value.dataset.previewOption + ']');
-				value.textContent = field.selectedOptions?.[0]?.textContent || field.dataset.optionLabel || field.value;
+				const controls = form.elements.namedItem('options[' + value.dataset.previewOption + ']');
+				const field = controls instanceof RadioNodeList ? Array.from(controls).find(input => input.checked) : controls;
+				value.textContent = field.selectedOptions?.[0]?.textContent || field.dataset.optionLabel || field.getAttribute('aria-label') || field.value;
 			}
 			review.showModal();
 		});
