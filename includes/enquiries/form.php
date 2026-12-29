@@ -18,9 +18,9 @@ if ( wp_doing_ajax() && ! wp_script_is( 'wsc-enquiry', 'done' ) ) {
 
 }
 
-wp_enqueue_style( 'wsc-enquiry', plugins_url( 'enquiry.css', __FILE__ ), array(), '1.18.7' );
+wp_enqueue_style( 'wsc-enquiry', plugins_url( 'enquiry.css', __FILE__ ), array(), '1.18.21' );
 
-wp_enqueue_script( 'wsc-enquiry', plugins_url( 'enquiry.js', __FILE__ ), array( 'jquery' ), '1.18.18', true );
+wp_enqueue_script( 'wsc-enquiry', plugins_url( 'enquiry.js', __FILE__ ), array( 'jquery' ), '1.18.21', true );
 
 wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 
@@ -76,6 +76,16 @@ wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 	<span role="status" aria-live="polite" tabindex="-1"></span>
 	<dialog class="wsc-enquiry-confirmation" data-review aria-label="<?php esc_attr_e( 'Your enquiry', DOMAIN ); ?>">
 		<h2><?php esc_html_e( 'Your enquiry', DOMAIN ); ?></h2>
+		<dl class="wsc-enquiry-preview">
+			<dt><?php esc_html_e( 'Product', DOMAIN ); ?></dt>
+			<dd><?php echo esc_html( $product->get_name() ); ?></dd>
+			<?php foreach ( $product->is_type( 'variable' ) ? array_keys( $product->get_variation_attributes() ) : array() as $name ) : ?>
+				<dt><?php echo esc_html( wc_attribute_label( $name, $product ) ); ?></dt>
+				<dd data-preview-option="<?php echo esc_attr( wc_variation_attribute_name( $name ) ); ?>"></dd>
+			<?php endforeach; ?>
+			<dt><?php esc_html_e( 'Quantity', DOMAIN ); ?></dt>
+			<dd data-preview-quantity></dd>
+		</dl>
 	<p><label><?php esc_html_e( 'Additional notes (optional)', DOMAIN ); ?>
 		<textarea name="customer_note" rows="3" maxlength="2000" placeholder="<?php esc_attr_e( 'For example, dimensions or a preferred delivery date.', DOMAIN ); ?>"></textarea>
 	</label></p>
@@ -84,7 +94,7 @@ wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 
 	<p hidden data-code><label><?php esc_html_e( 'Verification code', DOMAIN ); ?> <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" disabled required></label></p>
 
-		<button type="submit" class="button alt" data-label><?php esc_html_e( 'Send enquiry', DOMAIN ); ?></button>
+		<button type="submit" class="button btn-color-primary" data-label><?php esc_html_e( 'Send enquiry', DOMAIN ); ?></button>
 		<button type="button" class="button" data-cancel><?php esc_html_e( 'Cancel', DOMAIN ); ?></button>
 		<button type="button" data-resend hidden><?php esc_html_e( 'Request another code', DOMAIN ); ?></button>
 		<span role="status" aria-live="polite"></span>

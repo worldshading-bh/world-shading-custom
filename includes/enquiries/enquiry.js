@@ -103,6 +103,11 @@
 			for (const field of form.querySelectorAll('select, input[name=quantity]')) {
 				if (!field.reportValidity()) return;
 			}
+			review.querySelector('[data-preview-quantity]').textContent = form.elements.quantity.value;
+			for (const value of review.querySelectorAll('[data-preview-option]')) {
+				const field = form.elements.namedItem('options[' + value.dataset.previewOption + ']');
+				value.textContent = field.selectedOptions?.[0]?.textContent || field.dataset.optionLabel || field.value;
+			}
 			review.showModal();
 		});
 		review.querySelector('[data-cancel]').addEventListener('click', () => {
@@ -157,6 +162,7 @@
 				}
 				for (const picker of native.find('select[name^="attribute_"]')) {
 					const field = form.elements.namedItem('options[' + picker.name + ']');
+					if (field) field.dataset.optionLabel = picker.selectedOptions[0]?.textContent || '';
 					if (field && field.value !== picker.value) {
 						field.value = picker.value;
 						resetCode();
