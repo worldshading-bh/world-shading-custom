@@ -69,7 +69,8 @@ function admin_page() {
 	<tr><td><?php echo esc_html( enquiry_reference( $row->id ) ); ?></td><td><?php echo esc_html( get_date_from_gmt( $row->created ) ); ?></td>
 	<td><strong><?php echo esc_html( $row->product_name ); ?></strong> (#<?php echo (int) $row->product_id; ?>)
 	<?php if ( $row->sku ) : ?><br>SKU <?php echo esc_html( $row->sku ); ?><?php endif; ?>
-	<?php foreach ( json_decode( $row->specs, true ) ?: array() as $spec ) : ?><br><?php echo esc_html( $spec['name'] . ': ' . $spec['value'] ); ?><?php endforeach; ?></td>
+	<?php foreach ( json_decode( $row->specs, true ) ?: array() as $spec ) : ?><br><?php echo esc_html( $spec['name'] . ': ' . $spec['value'] ); ?><?php endforeach; ?>
+		<?php if ( '' !== (string) ( $row->customer_note ?? '' ) ) : ?><p><strong><?php esc_html_e( 'Customer note', DOMAIN ); ?></strong><br><?php echo nl2br( esc_html( $row->customer_note ) ); ?></p><?php endif; ?></td>
 	<td><?php echo (int) $row->quantity; ?></td><td><a href="<?php echo esc_url( 'mailto:' . $row->email ); ?>"><?php echo esc_html( $row->email ); ?></a></td>
 	<?php foreach ( array( 'sales' => $row->mail_state, 'customer' => $row->receipt_state ) as $channel => $delivery ) : ?>
 	<td><?php echo esc_html( 'sent' === $delivery ? 'Accepted by mailer' : ucfirst( $delivery ) ); ?>

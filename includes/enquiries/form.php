@@ -20,7 +20,7 @@ if ( wp_doing_ajax() && ! wp_script_is( 'wsc-enquiry', 'done' ) ) {
 
 wp_enqueue_style( 'wsc-enquiry', plugins_url( 'enquiry.css', __FILE__ ), array(), '1.18.7' );
 
-wp_enqueue_script( 'wsc-enquiry', plugins_url( 'enquiry.js', __FILE__ ), array( 'jquery' ), '1.18.16', true );
+wp_enqueue_script( 'wsc-enquiry', plugins_url( 'enquiry.js', __FILE__ ), array( 'jquery' ), '1.18.17', true );
 
 wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 
@@ -64,6 +64,10 @@ wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 	</label></p>
 
 	<?php endforeach; ?>
+
+	<p><label><?php esc_html_e( 'Additional notes (optional)', DOMAIN ); ?>
+		<textarea name="customer_note" rows="3" maxlength="2000" placeholder="<?php esc_attr_e( 'For example, dimensions or a preferred delivery date.', DOMAIN ); ?>"></textarea>
+	</label></p>
 
 	<p hidden data-email><label><?php esc_html_e( 'Email address', DOMAIN ); ?> <input name="email" type="email" maxlength="254" autocomplete="email" disabled required></label><br><small><?php esc_html_e( 'We will email you a verification code.', DOMAIN ); ?></small></p>
 

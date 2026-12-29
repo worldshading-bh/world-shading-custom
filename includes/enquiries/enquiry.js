@@ -96,7 +96,7 @@
 		}
 		form.addEventListener('submit', submit);
 		form.addEventListener('input', event => {
-			if (event.target !== code && ticket) {
+			if (event.target !== code && event.target.name !== 'customer_note' && ticket) {
 				resetCode();
 				status.textContent = '';
 			}

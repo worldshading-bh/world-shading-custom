@@ -23,7 +23,7 @@ function limits_table() {
 
 function install() {
 	global $wpdb;
-	if ( '3' !== get_option( 'wsc_enquiry_schema' ) ) {
+	if ( '4' !== get_option( 'wsc_enquiry_schema' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		$charset = $wpdb->get_charset_collate();
 		$table = enquiries_table();
@@ -36,6 +36,7 @@ function install() {
 			product_name text NOT NULL,
 			sku text NOT NULL,
 			specs longtext NOT NULL,
+			customer_note text NULL,
 			quantity bigint unsigned NOT NULL,
 			email varchar(254) NOT NULL,
 			customer_id bigint unsigned NOT NULL DEFAULT 0,
@@ -65,11 +66,11 @@ function install() {
 				return;
 			}
 		}
-		if ( ! $wpdb->get_var( "SHOW COLUMNS FROM $table LIKE 'receipt_next'" ) || ! $wpdb->get_var( "SHOW COLUMNS FROM $table LIKE 'customer_id'" ) ) {
+		if ( ! $wpdb->get_var( "SHOW COLUMNS FROM $table LIKE 'receipt_next'" ) || ! $wpdb->get_var( "SHOW COLUMNS FROM $table LIKE 'customer_id'" ) || ! $wpdb->get_var( "SHOW COLUMNS FROM $table LIKE 'customer_note'" ) ) {
 			return;
 		}
 		flush_rewrite_rules( false );
-		update_option( 'wsc_enquiry_schema', '3' );
+		update_option( 'wsc_enquiry_schema', '4' );
 	}
 	if ( false === get_option( 'wsc_enquiry_series_first_id', false ) ) {
 		$table = enquiries_table();
@@ -144,6 +145,9 @@ function send_notification( $row, $customer, $addresses ) {
 		$body .= '<tr><th scope="row" align="left" style="vertical-align:top;background-color:#f3f5f7;color:#25354a;padding:10px 12px;border-bottom:1px solid #ddd">' . esc_html( $field['name'] ) . '</th><td style="vertical-align:top;padding:10px 12px;border-bottom:1px solid #ddd">' . esc_html( $field['value'] ) . '</td></tr>';
 	}
 	$body .= '</table>';
+	if ( '' !== (string) ( $row->customer_note ?? '' ) ) {
+		$body .= '<p><strong>' . esc_html__( 'Customer note', DOMAIN ) . '</strong><br>' . nl2br( esc_html( $row->customer_note ) ) . '</p>';
+	}
 	$headers = "Content-Type: text/html; charset=UTF-8\r\n";
 	if ( $customer ) {
 		$reply = trim( explode( ',', $addresses )[0] );

@@ -54,7 +54,7 @@ add_action( 'woocommerce_account_enquiries_endpoint', function () {
 	}
 	$before = isset( $_GET['wsc_before'] ) ? absint( $_GET['wsc_before'] ) : 0;
 	$cursor = $before ? $wpdb->prepare( ' AND id<%d', $before ) : '';
-	$rows = $wpdb->get_results( "SELECT id,created,product_name,specs,quantity FROM $table WHERE ($where)$cursor ORDER BY id DESC LIMIT 21" );
+	$rows = $wpdb->get_results( "SELECT id,created,product_name,specs,customer_note,quantity FROM $table WHERE ($where)$cursor ORDER BY id DESC LIMIT 21" );
 	if ( null === $rows || $wpdb->last_error ) {
 		wc_print_notice( __( 'Enquiries could not be loaded. Please try again.', DOMAIN ), 'error' );
 		return;
@@ -71,6 +71,7 @@ add_action( 'woocommerce_account_enquiries_endpoint', function () {
 					<td data-title="<?php echo esc_attr( $columns[1] ); ?>"><?php echo esc_html( get_date_from_gmt( $row->created, wc_date_format() ) ); ?></td>
 					<td data-title="<?php echo esc_attr( $columns[2] ); ?>"><?php echo esc_html( $row->product_name ); ?>
 						<?php foreach ( json_decode( $row->specs, true ) ?: array() as $spec ) : ?><br><?php echo esc_html( $spec['name'] . ': ' . $spec['value'] ); ?><?php endforeach; ?>
+		<?php if ( '' !== (string) ( $row->customer_note ?? '' ) ) : ?><p><strong><?php esc_html_e( 'Customer note', DOMAIN ); ?></strong><br><?php echo nl2br( esc_html( $row->customer_note ) ); ?></p><?php endif; ?>
 					</td>
 					<td data-title="<?php echo esc_attr( $columns[3] ); ?>"><?php echo (int) $row->quantity; ?></td>
 				</tr>

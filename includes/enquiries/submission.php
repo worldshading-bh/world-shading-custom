@@ -60,6 +60,10 @@ function submit() {
 		fail( __( 'This product is unavailable for enquiry.', DOMAIN ) );
 	}
 	$quantity = filter_var( field( 'quantity' ), FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1, 'max_range' => 2147483647 ) ) );
+	$note = sanitize_textarea_field( field( 'customer_note' ) );
+	if ( preg_match( '/.{2001}/us', $note ) ) {
+		fail( __( 'Please keep your note to 2,000 characters or fewer.', DOMAIN ) );
+	}
 	$request = field( 'request' );
 	if ( ! $quantity || ! wp_is_uuid( $request, 4 ) ) {
 		fail( __( 'Enter a valid whole quantity and try again.', DOMAIN ) );
@@ -115,10 +119,10 @@ function submit() {
 	}
 	// The unique key also handles simultaneous submissions of the same verified request.
 	$result = $wpdb->query( $wpdb->prepare( "INSERT INTO $table
-		(request_key,created,product_id,variation_id,product_name,sku,specs,quantity,email,customer_id,mail_state,receipt_state)
-		VALUES (%s,%s,%d,%d,%s,%s,%s,%d,%s,%d,%s,'pending') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)",
+		(request_key,created,product_id,variation_id,product_name,sku,specs,customer_note,quantity,email,customer_id,mail_state,receipt_state)
+		VALUES (%s,%s,%d,%d,%s,%s,%s,%s,%d,%s,%d,%s,'pending') ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)",
 		$key, current_time( 'mysql', true ), $product->get_id(), $item->is_type( 'variation' ) ? $item->get_id() : 0,
-		$product->get_name(), $item->get_sku(), wp_json_encode( $specs ), $quantity, $email, $user, recipients() ? 'pending' : 'skipped' ) );
+		$product->get_name(), $item->get_sku(), wp_json_encode( $specs ), $note, $quantity, $email, $user, recipients() ? 'pending' : 'skipped' ) );
 	if ( false === $result || ! $wpdb->insert_id ) {
 		fail( __( 'Your enquiry could not be saved. Please try again.', DOMAIN ), 503 );
 	}
