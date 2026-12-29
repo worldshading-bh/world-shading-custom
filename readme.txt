@@ -2,7 +2,7 @@
 Contributors: World Shading
 Requires at least: 6.2
 Requires PHP: 7.4
-Stable tag: 1.18.17
+Stable tag: 1.18.18
 License: GPL-3.0-or-later
 
 Small, modular store customizations for World Shading.
@@ -57,6 +57,9 @@ non-autoloaded option. A second bulk action restores them for selected terms.
 These administrative actions are not loaded on customer-facing requests.
 
 == Changelog ==
+
+= 1.18.18 =
+* Send enquiry now opens a dialog for optional notes and guest verification.
 = 1.2.4 =
 * Add opt-in administrator-only draft product layout previews for layout 32950
   and products 29990, 29982, 30044. Query parameter wsc_layout_preview=32950.

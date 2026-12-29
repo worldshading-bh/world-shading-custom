@@ -19,9 +19,12 @@
 		if (form.dataset.ready) return;
 		form.dataset.ready = '1';
 		const button = form.querySelector('[type=submit]');
-		const label = button.querySelector('[data-label]');
+		const label = button;
+		const opener = form.querySelector('[data-open-enquiry]');
+		const review = form.querySelector('[data-review]');
+		const outerStatus = form.querySelector('[role=status]');
 		const resend = form.querySelector('[data-resend]');
-		const status = form.querySelector('[role=status]');
+		const status = review.querySelector('[role=status]');
 		const email = form.elements.email;
 		const code = form.elements.code;
 		let nonce, account, ticket = '', request, busy = false;
@@ -40,7 +43,7 @@
 			code.disabled = true;
 			form.querySelector('[data-code]').hidden = true;
 			resend.hidden = true;
-			label.textContent = text.send;
+			label.textContent = account ? text.send : text.code;
 		}
 		async function initialize() {
 			if (!sessions.has(form.action)) {
@@ -59,7 +62,7 @@
 		}
 		async function submit(event) {
 			event.preventDefault();
-			if (busy) return;
+			if (busy || !review.open) return;
 			busy = true;
 			button.disabled = resend.disabled = true;
 			status.textContent = '';
@@ -84,8 +87,9 @@
 					done = true;
 					for (const input of form.elements) input.disabled = true;
 					resend.hidden = true;
-					status.textContent = text.saved.replace('%s', data.reference);
-					showConfirmation(form, data.reference, status);
+					review.close();
+					outerStatus.textContent = text.saved.replace('%s', data.reference);
+					showConfirmation(form, data.reference, outerStatus);
 				}
 			} catch (error) {
 				status.textContent = error.message || text.error;
@@ -94,6 +98,17 @@
 				button.disabled = resend.disabled = done;
 			}
 		}
+		opener.addEventListener('click', event => {
+			event.stopPropagation();
+			for (const field of form.querySelectorAll('select, input[name=quantity]')) {
+				if (!field.reportValidity()) return;
+			}
+			review.showModal();
+		});
+		review.querySelector('[data-cancel]').addEventListener('click', () => {
+			if (!busy) review.close();
+		});
+		review.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
 		form.addEventListener('submit', submit);
 		form.addEventListener('input', event => {
 			if (event.target !== code && event.target.name !== 'customer_note' && ticket) {
@@ -131,6 +146,8 @@
 				requestAnimationFrame(measureActions);
 				if (current !== variation.variation_id) {
 					current = variation.variation_id;
+					form.elements.customer_note.value = '';
+					outerStatus.textContent = '';
 					request = crypto.randomUUID();
 					for (const input of form.elements) input.disabled = false;
 					email.disabled = !!account;
@@ -153,9 +170,9 @@
 		try {
 			await initialize();
 		} catch {
-			status.textContent = text.error;
+			outerStatus.textContent = text.error;
 		}
-		button.disabled = false;
+		opener.disabled = false;
 	}
 	function scan() { document.querySelectorAll('.wsc-enquiry:not([data-ready])').forEach(prepare); }
 	scan();

@@ -20,7 +20,7 @@ if ( wp_doing_ajax() && ! wp_script_is( 'wsc-enquiry', 'done' ) ) {
 
 wp_enqueue_style( 'wsc-enquiry', plugins_url( 'enquiry.css', __FILE__ ), array(), '1.18.7' );
 
-wp_enqueue_script( 'wsc-enquiry', plugins_url( 'enquiry.js', __FILE__ ), array( 'jquery' ), '1.18.17', true );
+wp_enqueue_script( 'wsc-enquiry', plugins_url( 'enquiry.js', __FILE__ ), array( 'jquery' ), '1.18.18', true );
 
 wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 
@@ -65,6 +65,17 @@ wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 
 	<?php endforeach; ?>
 
+	<div class="wsc-enquiry-actions">
+		<?php woocommerce_quantity_input( array(
+			'input_name' => 'quantity', 'input_value' => 1, 'min_value' => 1,
+			'max_value' => 2147483647, 'step' => 1, 'readonly' => false,
+		), $product ); ?>
+	<button type="button" data-open-enquiry class="single_add_to_cart_button button alt" disabled><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H9l-5.5 2 1.3-5A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 10h8M8 14h5"/></svg> <span data-label><?php esc_html_e( 'Send enquiry', DOMAIN ); ?></span></button>
+
+	</div>
+	<span role="status" aria-live="polite" tabindex="-1"></span>
+	<dialog class="wsc-enquiry-confirmation" data-review aria-label="<?php esc_attr_e( 'Your enquiry', DOMAIN ); ?>">
+		<h2><?php esc_html_e( 'Your enquiry', DOMAIN ); ?></h2>
 	<p><label><?php esc_html_e( 'Additional notes (optional)', DOMAIN ); ?>
 		<textarea name="customer_note" rows="3" maxlength="2000" placeholder="<?php esc_attr_e( 'For example, dimensions or a preferred delivery date.', DOMAIN ); ?>"></textarea>
 	</label></p>
@@ -73,17 +84,11 @@ wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 
 	<p hidden data-code><label><?php esc_html_e( 'Verification code', DOMAIN ); ?> <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" disabled required></label></p>
 
-	<div class="wsc-enquiry-actions">
-		<?php woocommerce_quantity_input( array(
-			'input_name' => 'quantity', 'input_value' => 1, 'min_value' => 1,
-			'max_value' => 2147483647, 'step' => 1, 'readonly' => false,
-		), $product ); ?>
-	<button type="submit" class="single_add_to_cart_button button alt" disabled><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H9l-5.5 2 1.3-5A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 10h8M8 14h5"/></svg> <span data-label><?php esc_html_e( 'Send enquiry', DOMAIN ); ?></span></button>
-
-	</div>
-	<button type="button" data-resend hidden><?php esc_html_e( 'Request another code', DOMAIN ); ?></button>
-
-	<span role="status" aria-live="polite" tabindex="-1"></span>
+		<button type="submit" class="button alt" data-label><?php esc_html_e( 'Send enquiry', DOMAIN ); ?></button>
+		<button type="button" class="button" data-cancel><?php esc_html_e( 'Cancel', DOMAIN ); ?></button>
+		<button type="button" data-resend hidden><?php esc_html_e( 'Request another code', DOMAIN ); ?></button>
+		<span role="status" aria-live="polite"></span>
+	</dialog>
 	<template data-confirmation>
 		<dialog class="wsc-enquiry-confirmation" aria-label="<?php esc_attr_e( 'Enquiry received', DOMAIN ); ?>">
 			<h2><?php esc_html_e( 'Enquiry received', DOMAIN ); ?></h2>
