@@ -2,7 +2,7 @@
 Contributors: World Shading
 Requires at least: 6.2
 Requires PHP: 7.4
-Stable tag: 1.18.19
+Stable tag: 1.18.20
 License: GPL-3.0-or-later
 
 Small, modular store customizations for World Shading.
@@ -57,6 +57,9 @@ non-autoloaded option. A second bulk action restores them for selected terms.
 These administrative actions are not loaded on customer-facing requests.
 
 == Changelog ==
+
+= 1.18.20 =
+* Apply cart shipping address changes before rendering prices. Keep the VAT breakdown in checkout totals and omit repeated item labels.
 
 = 1.18.19 =
 * Correct the progress messages when sending an enquiry or verification code.
