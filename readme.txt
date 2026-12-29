@@ -2,7 +2,7 @@
 Contributors: World Shading
 Requires at least: 6.2
 Requires PHP: 7.4
-Stable tag: 1.18.24
+Stable tag: 1.18.25
 License: GPL-3.0-or-later
 
 Small, modular store customizations for World Shading.
@@ -57,6 +57,9 @@ non-autoloaded option. A second bulk action restores them for selected terms.
 These administrative actions are not loaded on customer-facing requests.
 
 == Changelog ==
+
+= 1.18.25 =
+* Preserve three decimal places when WooCommerce loads BHD order totals before the currency switcher finishes starting. The standalone Order Precision plugin can now be deactivated.
 
 = 1.18.24 =
 * Preview the product, selected specs and quantity in the enquiry dialog, with a primary send button.
