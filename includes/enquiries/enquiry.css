@@ -51,3 +51,21 @@ dialog.wsc-enquiry-confirmation {
 	background-color: var(--btn-accented-bgcolor-hover, var(--wd-primary-color));
 	color: var(--btn-accented-color-hover, white);
 }
+
+/* Keep native radio focus inside the visible swatch, including for keyboard users. */
+.wsc-enquiry .wd-swatch { position: relative; }
+.wsc-enquiry .wd-swatch input[type=radio] {
+	position: absolute !important;
+	inset: 0 !important;
+	width: 100% !important;
+	height: 100% !important;
+	margin: 0 !important;
+	opacity: 0;
+	clip: auto !important;
+	clip-path: none !important;
+	cursor: pointer;
+}
+.wsc-enquiry .wd-swatch:has(input:focus-visible) {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}

@@ -18,7 +18,7 @@ if ( wp_doing_ajax() && ! wp_script_is( 'wsc-enquiry', 'done' ) ) {
 
 }
 
-wp_enqueue_style( 'wsc-enquiry', plugins_url( 'enquiry.css', __FILE__ ), array(), '1.18.24' );
+wp_enqueue_style( 'wsc-enquiry', plugins_url( 'enquiry.css', __FILE__ ), array(), '1.18.26' );
 
 wp_enqueue_script( 'wsc-enquiry', plugins_url( 'enquiry.js', __FILE__ ), array( 'jquery' ), '1.18.24', true );
 
