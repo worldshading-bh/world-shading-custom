@@ -152,6 +152,9 @@ final class WSC_Variation_Image_Swatches {
 			}
 		}
 		if ( 1 === count( $this->frames ) ) {
+			if ( 'woodmart' === get_template() ) {
+				add_filter( 'get_term_metadata', 'WorldShading\AttributeSwatches\metadata', 30, 4 );
+			}
 			add_filter( 'get_term_metadata', array( $this, 'term_metadata' ), 20, 4 );
 		}
 	}
@@ -162,6 +165,7 @@ final class WSC_Variation_Image_Swatches {
 		}
 		$this->images = array_pop( $this->frames );
 		if ( ! $this->frames ) {
+			remove_filter( 'get_term_metadata', 'WorldShading\AttributeSwatches\metadata', 30 );
 			remove_filter( 'get_term_metadata', array( $this, 'term_metadata' ), 20 );
 		}
 	}

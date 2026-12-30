@@ -2,7 +2,7 @@
 /**
  * Plugin Name: World Shading Custom
  * Description: Small, modular store features for World Shading. Includes per-product variation image swatches for WoodMart.
- * Version: 1.18.29
+ * Version: 1.18.30
  * Update URI: https://github.com/worldshading-bh/world-shading-custom
  * Author: World Shading
  * Requires at least: 6.2
@@ -31,6 +31,7 @@ add_action( 'plugins_loaded', function () {
 		if ( ! function_exists( 'WorldShading\\FabricCuts\\cut_limit' ) ) {
 			require_once __DIR__ . '/includes/features/quantity-per-add.php';
 		}
+		require_once __DIR__ . '/includes/attribute-swatch-defaults.php';
 		require_once __DIR__ . '/includes/class-variation-image-swatches.php';
 		new WSC_Variation_Image_Swatches();
 		if ( is_admin() ) {
