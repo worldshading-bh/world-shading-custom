@@ -1,4 +1,4 @@
-.wsc-enquiry[hidden], .wsc-enquiry [hidden], .variations_form.wsc-show-enquiry .single_variation_wrap { display: none !important; }
+.wsc-enquiry[hidden], .wsc-enquiry [hidden], .variations_form:has(~ .wsc-enquiry[data-whole-variable]) .single_variation_wrap, .variations_form.wsc-show-enquiry .single_variation_wrap { display: none !important; }
 .wsc-enquiry { margin-block: 0 1.25rem; }
 .wsc-enquiry p { margin: 0 0 12px; }
 .wsc-enquiry-actions { display: flex; align-items: center; gap: 10px; }
@@ -50,22 +50,4 @@ dialog.wsc-enquiry-confirmation {
 .wsc-enquiry [data-review] button[type=submit]:hover {
 	background-color: var(--btn-accented-bgcolor-hover, var(--wd-primary-color));
 	color: var(--btn-accented-color-hover, white);
-}
-
-/* Keep native radio focus inside the visible swatch, including for keyboard users. */
-.wsc-enquiry .wd-swatch { position: relative; }
-.wsc-enquiry .wd-swatch input[type=radio] {
-	position: absolute !important;
-	inset: 0 !important;
-	width: 100% !important;
-	height: 100% !important;
-	margin: 0 !important;
-	opacity: 0;
-	clip: auto !important;
-	clip-path: none !important;
-	cursor: pointer;
-}
-.wsc-enquiry .wd-swatch:has(input:focus-visible) {
-	outline: 2px solid currentColor;
-	outline-offset: 2px;
 }

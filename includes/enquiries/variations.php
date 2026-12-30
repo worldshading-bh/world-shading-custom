@@ -21,7 +21,7 @@ function has_enquiry_variations( $parent ) {
 }
 // The inline variation list omits sold-out options when catalogue stock hiding is enabled.
 add_filter( 'woocommerce_ajax_variation_threshold', function ( $limit, $parent ) {
-	if ( 'yes' === get_option( 'woocommerce_hide_out_of_stock_items' ) && has_enquiry_variations( $parent ) ) {
+	if ( 'yes' === get_option( 'woocommerce_hide_out_of_stock_items' ) && ( enabled( $parent ) || has_enquiry_variations( $parent ) ) ) {
 		return 0;
 	}
 	return $limit;
@@ -45,7 +45,7 @@ add_filter( 'woocommerce_variation_prices_price', function ( $price, $variation 
 }, 999, 2 );
 add_action( 'woocommerce_after_add_to_cart_form', function () {
 	global $product;
-	if ( $product && ! enabled( $product ) && has_enquiry_variations( $product ) ) {
+	if ( $product && $product->is_type( 'variable' ) && ( enabled( $product ) || has_enquiry_variations( $product ) ) ) {
 		$mixed = true;
 		include __DIR__ . '/form.php';
 	}

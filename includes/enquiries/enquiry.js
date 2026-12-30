@@ -18,12 +18,6 @@
 	async function prepare(form) {
 		if (form.dataset.ready) return;
 		form.dataset.ready = '1';
-        form.addEventListener('change', event => {
-            const group = event.target.closest('.wd-swatches-product');
-            if (group) group.querySelectorAll('.wd-swatch').forEach(label => {
-                label.classList.toggle('wd-active', label.querySelector('input').checked);
-            });
-        });
 		const button = form.querySelector('[type=submit]');
 		const label = button;
 		const opener = form.querySelector('[data-open-enquiry]');
@@ -134,7 +128,7 @@
 		});
 		// WoodMart delegates cart clicks at document level. This button submits its own form.
 		button.addEventListener('click', event => event.stopPropagation());
-		if (form.hasAttribute('data-mixed')) {
+		if (form.hasAttribute('data-native-enquiry')) {
 			const native = window.jQuery(form).prevAll('form.variations_form').first();
 			let current = 0;
 			function measureActions() {
@@ -151,7 +145,7 @@
 			}
 			window.addEventListener('resize', measureActions);
 			function select(variation) {
-				const active = Boolean(variation && variation.wsc_enquiry);
+				const active = Boolean(variation && (variation.wsc_enquiry || form.hasAttribute('data-whole-variable')));
 				native.toggleClass('wsc-show-enquiry', active);
 				form.hidden = !active;
 				if (!active) { current = 0; return; }

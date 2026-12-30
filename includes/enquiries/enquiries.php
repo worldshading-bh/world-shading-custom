@@ -96,7 +96,7 @@ add_action( 'wp_loaded', function () {
 } );
 add_filter( 'wc_get_template', function ( $path, $name ) {
 	global $product;
-	if ( in_array( $name, array( 'single-product/add-to-cart/simple.php', 'single-product/add-to-cart/variable.php',
+	if ( in_array( $name, array( 'single-product/add-to-cart/simple.php',
 		'single-product/add-to-cart/grouped.php', 'single-product/add-to-cart/external.php' ), true ) && enabled( $product ) ) {
 		return __DIR__ . '/form.php';
 	}
@@ -111,12 +111,19 @@ add_filter( 'elementor/widget/render_content', function ( $content, $widget ) {
 		return $content;
 	}
 	$product = wc_get_product( get_queried_object_id() );
-	if ( ! $product || $product->is_in_stock() || 'publish' !== $product->get_status()
+	if ( ! $product || ! enabled( $product ) || 'publish' !== $product->get_status()
 		|| post_password_required( $product->get_id() ) ) {
 		return $content;
 	}
+	if ( $product->is_type( 'variable' ) && false !== strpos( $content, 'variations_form' ) ) {
+		return $content;
+	}
 	ob_start();
-	include __DIR__ . '/form.php';
+	if ( $product->is_type( 'variable' ) ) {
+		woocommerce_variable_add_to_cart();
+	} else {
+		include __DIR__ . '/form.php';
+	}
 	return $content . ob_get_clean();
 }, 99, 2 );
 

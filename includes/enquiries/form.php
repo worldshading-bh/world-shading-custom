@@ -18,9 +18,9 @@ if ( wp_doing_ajax() && ! wp_script_is( 'wsc-enquiry', 'done' ) ) {
 
 }
 
-wp_enqueue_style( 'wsc-enquiry', plugins_url( 'enquiry.css', __FILE__ ), array(), '1.18.26' );
+wp_enqueue_style( 'wsc-enquiry', plugins_url( 'enquiry.css', __FILE__ ), array(), '1.18.29' );
 
-wp_enqueue_script( 'wsc-enquiry', plugins_url( 'enquiry.js', __FILE__ ), array( 'jquery' ), '1.18.24', true );
+wp_enqueue_script( 'wsc-enquiry', plugins_url( 'enquiry.js', __FILE__ ), array( 'jquery' ), '1.18.29', true );
 
 wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 
@@ -37,58 +37,11 @@ wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 
 ?>
 
-<form class="wsc-enquiry" <?php if ( ! empty( $mixed ) ) { echo 'data-mixed hidden'; } ?> data-product="<?php echo esc_attr( $product->get_id() ); ?>" action="<?php echo esc_url( \WC_AJAX::get_endpoint( 'wsc_enquiry' ) ); ?>" method="post">
+<form class="wsc-enquiry" <?php if ( ! empty( $mixed ) ) { echo enabled( $product ) ? 'data-native-enquiry data-whole-variable hidden' : 'data-native-enquiry hidden'; } ?> data-product="<?php echo esc_attr( $product->get_id() ); ?>" action="<?php echo esc_url( \WC_AJAX::get_endpoint( 'wsc_enquiry' ) ); ?>" method="post">
 
 	<?php foreach ( $product->is_type( 'variable' ) ? $product->get_variation_attributes() : array() as $name => $choices ) : ?>
 
-	<?php if ( ! empty( $mixed ) ) : ?>
-
 	<input type="hidden" name="options[<?php echo esc_attr( wc_variation_attribute_name( $name ) ); ?>]">
-
-	<?php continue; endif; ?>
-
-    <?php if ( in_array( $name, (array) $product->get_meta( \WSC_Variation_Image_Swatches::SETTINGS ), true ) ) :
-        $images = (array) $product->get_meta( \WSC_Variation_Image_Swatches::MAP );
-        $default = $product->get_variation_default_attribute( $name );
-        if ( function_exists( 'woodmart_enqueue_inline_style' ) ) {
-            woodmart_enqueue_inline_style( 'woo-mod-swatches-base' );
-            woodmart_enqueue_inline_style( 'woo-mod-swatches-style-4' );
-        }
-        ?>
-        <div><strong><?php echo esc_html( wc_attribute_label( $name, $product ) ); ?></strong></div>
-        <div class="wd-swatches-product wd-swatches-single wd-bg-style-4 wd-text-style-4 wd-dis-style-3 wd-size-large wd-shape-rounded" role="radiogroup" aria-label="<?php echo esc_attr( wc_attribute_label( $name, $product ) ); ?>">
-        <?php foreach ( $choices as $choice ) :
-            $term = get_term_by( 'slug', $choice, $name );
-            $image_id = $term ? ( $images[ $term->term_id ] ?? get_term_meta( $term->term_id, 'image', true ) ) : 0;
-            $label = option_label( $name, $choice );
-            $image_id = is_array( $image_id ) ? ( $image_id['id'] ?? 0 ) : $image_id;
-            $image = $image_id ? wp_get_attachment_image( (int) $image_id, 'woocommerce_thumbnail', false, array( 'alt' => $label ) ) : '';
-            ?>
-            <label style="margin:0" class="wd-swatch <?php echo $image ? 'wd-bg' : 'wd-text'; ?><?php echo $default === $choice ? ' wd-active' : ''; ?>" title="<?php echo esc_attr( $label ); ?>">
-                <input type="radio" class="screen-reader-text" required name="options[<?php echo esc_attr( wc_variation_attribute_name( $name ) ); ?>]" value="<?php echo esc_attr( $choice ); ?>" aria-label="<?php echo esc_attr( $label ); ?>" <?php checked( $default, $choice ); ?>>
-                <?php if ( $image ) : ?><span class="wd-swatch-bg"><?php echo $image; ?></span><?php endif; ?>
-                <span class="wd-swatch-text"><?php echo esc_html( $label ); ?></span>
-            </label>
-        <?php endforeach; ?>
-        </div>
-    <?php continue; endif; ?>
-
-	<p><label><?php echo esc_html( wc_attribute_label( $name, $product ) ); ?>
-
-		<select name="options[<?php echo esc_attr( wc_variation_attribute_name( $name ) ); ?>]" required>
-
-			<option value=""><?php esc_html_e( 'Choose an option', DOMAIN ); ?></option>
-
-			<?php foreach ( $choices as $choice ) : ?>
-
-				<option value="<?php echo esc_attr( $choice ); ?>" <?php selected( $product->get_variation_default_attribute( $name ), $choice ); ?>><?php echo esc_html( option_label( $name, $choice ) ); ?></option>
-
-			<?php endforeach; ?>
-
-		</select>
-
-	</label></p>
-
 	<?php endforeach; ?>
 
 	<div class="wsc-enquiry-actions">
