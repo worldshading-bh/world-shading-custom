@@ -2,7 +2,7 @@
 Contributors: World Shading
 Requires at least: 6.2
 Requires PHP: 7.4
-Stable tag: 1.18.30
+Stable tag: 1.18.31
 License: GPL-3.0-or-later
 
 Small, modular store customizations for World Shading.
@@ -57,6 +57,9 @@ non-autoloaded option. A second bulk action restores them for selected terms.
 These administrative actions are not loaded on customer-facing requests.
 
 == Changelog ==
+
+= 1.18.31 =
+* Stack the Default swatch type label above its dropdown in the attribute editor.
 
 = 1.18.30 =
 * Set the default WoodMart swatch style under Products > Attributes. Size uses Text swatch by default. Per-product variation images take priority.

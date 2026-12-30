@@ -12,10 +12,12 @@ function field( $edit ) {
 	$id = $edit ? absint( $_GET['edit'] ?? 0 ) : 0;
 	$attribute = $id ? wc_get_attribute( $id ) : null;
 	$current = $attribute ? style( $id, wc_attribute_taxonomy_slug( $attribute->slug ) ) : 'term';
-	$label = '<label for="wsc-attribute-swatch">' . esc_html__( 'Default swatch style (WoodMart)', 'world-shading-custom' ) . '</label>';
-	echo $edit ? '<tr><th scope="row">' . $label . '</th><td>' : '<div class="form-field">' . $label;
+	$label = '<label for="wsc-attribute-swatch">' . esc_html__( 'Default swatch type', 'world-shading-custom' ) . '</label>';
+	echo $edit ? '<tr class="form-field"><td colspan="2">' : '<div class="form-field">';
+	echo '<div style="max-width:100%;min-width:0">';
+	echo '<div>' . $label . '</div>';
 	wp_nonce_field( 'wsc_attribute_swatch_' . $id, 'wsc_swatch_default_nonce', false );
-	echo '<select id="wsc-attribute-swatch" name="wsc_attribute_swatch">';
+	echo '<select id="wsc-attribute-swatch" name="wsc_attribute_swatch" style="box-sizing:border-box;width:100%;min-width:0;max-width:100%">';
 	foreach ( array(
 		'term'  => __( 'Use term swatch settings', 'world-shading-custom' ),
 		'text'  => __( 'Text swatch', 'world-shading-custom' ),
@@ -25,6 +27,7 @@ function field( $edit ) {
 		echo '<option value="' . esc_attr( $key ) . '" ' . selected( $key, $current, false ) . '>' . esc_html( $name ) . '</option>';
 	}
 	echo '</select><p class="description">' . esc_html__( 'Applies to existing and new values on product forms. Color and image swatches use the color or image assigned to each term. Product variation image overrides take priority.', 'world-shading-custom' ) . '</p>';
+	echo '</div>';
 	echo $edit ? '</td></tr>' : '</div>';
 }
 
