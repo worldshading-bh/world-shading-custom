@@ -35,7 +35,11 @@ add_filter( 'woocommerce_account_menu_items', function ( $items ) {
 
 add_action( 'wp_enqueue_scripts', function () {
 	if ( is_account_page() ) {
-		wp_enqueue_style( 'wsc-account-enquiries', plugins_url( 'account.css', __FILE__ ), array(), '1.18.9' );
+		wp_enqueue_style( 'wsc-account-enquiries', plugins_url( 'account.css', __FILE__ ), array(), '1.18.34' );
+		wp_add_inline_style(
+			'wsc-account-enquiries',
+			'.wd-my-acc-enquiries { --wsc-enquiry-icon: url("data:image/svg+xml,' . rawurlencode( enquiry_icon() ) . '"); }'
+		);
 	}
 } );
 

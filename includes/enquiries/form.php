@@ -49,7 +49,7 @@ wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 			'input_name' => 'quantity', 'input_value' => 1, 'min_value' => 1,
 			'max_value' => 2147483647, 'step' => 1, 'readonly' => false,
 		), $product ); ?>
-	<button type="button" data-open-enquiry class="single_add_to_cart_button button alt" disabled><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H9l-5.5 2 1.3-5A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 10h8M8 14h5"/></svg> <span data-label><?php esc_html_e( 'Send enquiry', DOMAIN ); ?></span></button>
+	<button type="button" data-open-enquiry class="single_add_to_cart_button button alt" disabled><?php echo enquiry_icon(); ?> <span data-label><?php esc_html_e( 'Send enquiry', DOMAIN ); ?></span></button>
 
 	</div>
 	<span role="status" aria-live="polite" tabindex="-1"></span>

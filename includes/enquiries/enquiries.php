@@ -10,6 +10,15 @@ require_once __DIR__ . '/submission.php';
 require_once __DIR__ . '/admin.php';
 require_once __DIR__ . '/account.php';
 
+/** Shared artwork for product actions and the My Account mask. */
+function enquiry_icon( $compact_only = false ) {
+	$style = $compact_only ? ' style="display:none"' : '';
+	return '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"' . $style . '>'
+		. '<path d="M21.5 11.5a9.5 9.5 0 0 1-9.5 9.5 10 10 0 0 1-4.25-.98L2.5 21.5l1.46-5.08A9.5 9.5 0 1 1 21.5 11.5Z"/>'
+		. '<path d="M9.4 9a2.65 2.65 0 0 1 5.2.65c0 2.05-2.6 2.12-2.6 3.8"/>'
+		. '<circle cx="12" cy="16.5" r="1.05" fill="currentColor" stroke="none"/></svg>';
+}
+
 function manually_enabled( $product ) {
 	if ( ! $product instanceof \WC_Product ) {
 		return false;
@@ -70,8 +79,8 @@ add_filter( 'woocommerce_loop_add_to_cart_link', function ( $link, $product ) {
 	$url = esc_url( $product->get_permalink() );
 	$text = esc_html__( 'Enquire', DOMAIN );
 	return sprintf(
-		'<a class="button wsc-card-enquiry" href="%1$s" aria-label="%2$s"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="display:none"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H9l-5.5 2 1.3-5A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 10h8M8 14h5"/></svg><span>%3$s</span></a>',
-		$url, esc_attr( sprintf( __( 'Enquire about %s', DOMAIN ), $product->get_name() ) ), $text
+		'<a class="button wsc-card-enquiry" href="%1$s" aria-label="%2$s">%4$s<span>%3$s</span></a>',
+		$url, esc_attr( sprintf( __( 'Enquire about %s', DOMAIN ), $product->get_name() ) ), $text, enquiry_icon( true )
 	);
 }, 999, 2 );
 
