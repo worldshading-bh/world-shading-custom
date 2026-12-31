@@ -103,3 +103,26 @@
 	.wd-products .wd-add-btn .wsc-card-enquiry > svg { display: block !important; }
 	.wd-products .wd-add-btn .wsc-card-enquiry > span { display: none; }
 }
+
+/* WoodMart's hover bar also contains plain enquiry links. */
+@media (min-width: 768px) {
+	.wd-products .wd-add-btn-replace .button.wsc-card-enquiry {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding-block: 0;
+	}
+}
+
+.wd-products .product-labels .product-label.out-of-stock {
+	background: #f4f5f7;
+	color: #485263;
+	border: 1px solid #dfe3e9;
+	border-radius: 6px;
+	padding: 4px 9px;
+	min-height: 0;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.25;
+	text-transform: none;
+}
