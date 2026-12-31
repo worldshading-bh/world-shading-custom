@@ -2,7 +2,7 @@
 Contributors: World Shading
 Requires at least: 6.2
 Requires PHP: 7.4
-Stable tag: 1.18.32
+Stable tag: 1.18.33
 License: GPL-3.0-or-later
 
 Small, modular store customizations for World Shading.
@@ -57,6 +57,9 @@ non-autoloaded option. A second bulk action restores them for selected terms.
 These administrative actions are not loaded on customer-facing requests.
 
 == Changelog ==
+
+= 1.18.33 =
+* Share Enquire button and Sold out badge styles across WoodMart product cards, including homepage tabs, carousels and shop grids.
 
 = 1.18.32 =
 * Center the Enquire button and soften Sold out labels on shop and category cards.

@@ -1,0 +1,34 @@
+/* Shared WoodMart cards, including tab and carousel content added after page load. */
+.wd-product .wd-add-btn .button.wsc-card-enquiry {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding-block: 0;
+}
+
+/* Match WoodMart's compact product actions on phones and tablets. */
+@media (max-width: 1024px) {
+	.wd-product .wd-add-btn .button.wsc-card-enquiry {
+		margin-inline: 0 auto;
+		inline-size: 40px;
+		block-size: 40px;
+		min-width: 0;
+		min-height: 0;
+		padding: 0;
+	}
+	.wd-product .wd-add-btn .wsc-card-enquiry > svg { display: block !important; }
+	.wd-product .wd-add-btn .wsc-card-enquiry > span { display: none; }
+}
+
+.wd-product .product-labels .product-label.out-of-stock {
+	background: #f4f5f7;
+	color: #485263;
+	border: 1px solid #dfe3e9;
+	border-radius: 6px;
+	padding: 4px 9px;
+	min-height: 0;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.25;
+	text-transform: none;
+}
