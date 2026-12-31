@@ -46,6 +46,9 @@ wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 
 	<?php if ( ! empty( $mixed ) ) : ?>
 		<p class="stock out-of-stock" data-wsc-sold-out aria-live="polite" hidden><?php esc_html_e( 'Sold out', DOMAIN ); ?></p>
+	<?php elseif ( $product->is_type( 'simple' ) && is_product() && get_queried_object_id() === $product->get_id()
+		&& 'outofstock' === $product->get_stock_status() && ! manually_enabled( $product ) ) : ?>
+		<p class="stock out-of-stock"><?php esc_html_e( 'Sold out', DOMAIN ); ?></p>
 	<?php endif; ?>
 	<div class="wsc-enquiry-actions">
 		<?php woocommerce_quantity_input( array(
