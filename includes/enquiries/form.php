@@ -20,7 +20,7 @@ if ( wp_doing_ajax() && ! wp_script_is( 'wsc-enquiry', 'done' ) ) {
 
 wp_enqueue_style( 'wsc-enquiry', plugins_url( 'enquiry.css', __FILE__ ), array(), '1.18.29' );
 
-wp_enqueue_script( 'wsc-enquiry', plugins_url( 'enquiry.js', __FILE__ ), array( 'jquery' ), '1.18.29', true );
+wp_enqueue_script( 'wsc-enquiry', plugins_url( 'enquiry.js', __FILE__ ), array( 'jquery' ), '1.18.35', true );
 
 wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 
@@ -44,6 +44,9 @@ wp_localize_script( 'wsc-enquiry', 'wscEnquiryText', array(
 	<input type="hidden" name="options[<?php echo esc_attr( wc_variation_attribute_name( $name ) ); ?>]">
 	<?php endforeach; ?>
 
+	<?php if ( ! empty( $mixed ) ) : ?>
+		<p class="stock out-of-stock" data-wsc-sold-out aria-live="polite" hidden><?php esc_html_e( 'Sold out', DOMAIN ); ?></p>
+	<?php endif; ?>
 	<div class="wsc-enquiry-actions">
 		<?php woocommerce_quantity_input( array(
 			'input_name' => 'quantity', 'input_value' => 1, 'min_value' => 1,

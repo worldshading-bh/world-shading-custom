@@ -130,6 +130,7 @@
 		button.addEventListener('click', event => event.stopPropagation());
 		if (form.hasAttribute('data-native-enquiry')) {
 			const native = window.jQuery(form).prevAll('form.variations_form').first();
+			const soldOut = form.querySelector('[data-wsc-sold-out]');
 			let current = 0;
 			function measureActions() {
 				const row = native.find('.woocommerce-variation-add-to-cart').get(0);
@@ -147,6 +148,7 @@
 			function select(variation) {
 				const active = Boolean(variation && (variation.wsc_enquiry || form.hasAttribute('data-whole-variable')));
 				native.toggleClass('wsc-show-enquiry', active);
+				if (soldOut) soldOut.hidden = !(active && variation.wsc_sold_out === true);
 				form.hidden = !active;
 				if (!active) { current = 0; return; }
 				requestAnimationFrame(measureActions);
@@ -170,6 +172,10 @@
 					}
 				}
 			}
+			// Clear stale status while WooCommerce looks up a new selection over AJAX.
+			native.get(0)?.addEventListener('change', event => {
+				if (soldOut && event.target.matches('select[name^="attribute_"]')) soldOut.hidden = true;
+			}, true);
 			native.on('found_variation.wsc', (event, variation) => select(variation));
 			native.on('reset_data.wsc hide_variation.wsc', () => select(null));
 			native.trigger('check_variations');

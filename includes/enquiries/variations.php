@@ -33,6 +33,8 @@ add_filter( 'woocommerce_variation_is_visible', function ( $visible, $id, $paren
 add_filter( 'woocommerce_available_variation', function ( $data, $parent, $variation ) {
 	if ( 'publish' === $variation->get_status() && enabled( $variation ) ) {
 		$data['wsc_enquiry'] = true;
+		// Enquiry-only is a sales policy, not evidence that the option sold out.
+		$data['wsc_sold_out'] = 'outofstock' === $variation->get_stock_status() && ! manually_enabled( $variation );
 	}
 	if ( manually_enabled( $variation ) ) {
 		$data['price_html'] = '';
